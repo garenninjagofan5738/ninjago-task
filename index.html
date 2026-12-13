@@ -2,1858 +2,757 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#09090b" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Ninjago Tasks" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ff6b00" />
   <title>Ninjago Task Master</title>
-  <link id="pwa-manifest" rel="manifest" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" />
   <style>
     :root {
-      --bg-dark: #09090b;
-      --card-bg: #141416;
-      --card-border: #242428;
-      --input-bg: #1c1c20;
-      --accent-orange: #ff5500;
-      --accent-amber: #ff8c00;
-      --accent-green: #22c55e;
-      --accent-red: #ef4444;
-      --accent-yellow: #eab308;
-      --text-main: #ffffff;
-      --text-muted: #8e8e93;
-      --default-body-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --default-display-stack: "Impact", "Arial Narrow", "Trebuchet MS", -apple-system, BlinkMacSystemFont, sans-serif;
-      --app-font-body: var(--default-body-stack);
-      --app-font-display: var(--default-display-stack);
+      --bg: #0b0d12;
+      --panel: #141822;
+      --panel-2: #1c2230;
+      --text: #f5f7fb;
+      --muted: #9aa4b8;
+      --accent: #ff6b00;
+      --accent-2: #ffb703;
+      --danger: #ff2e4c;
+      --success: #19c37d;
+      --border: rgba(255, 255, 255, 0.1);
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: var(--app-font-body);
-      display: flex;
-      justify-content: center;
-      padding: env(safe-area-inset-top, 32px) 20px 40px;
+      margin: 0;
       min-height: 100vh;
-      overflow-x: hidden;
+      background: radial-gradient(circle at top, #1a1f2e 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: var(--font-main);
+      padding: 18px;
     }
 
-    input, button, textarea {
-      font-family: inherit;
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
     }
 
-    .container {
-      width: 100%;
-      max-width: 580px;
+    header {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-    }
-
-    /* Top Status, Settings & Font Bar */
-    .font-toolbar {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
       flex-wrap: wrap;
-    }
-
-    .offline-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: #a1a1aa;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      padding: 5px 10px;
-      border-radius: 6px;
-    }
-
-    .offline-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--accent-yellow);
-      box-shadow: 0 0 6px var(--accent-yellow);
-    }
-
-    .font-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: auto;
-      flex-wrap: wrap;
-    }
-
-    .font-badge {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      padding: 5px 10px;
-      border-radius: 6px;
-      max-width: 135px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .font-btn {
-      background: var(--card-bg);
-      border: 1px solid #2e2e34;
-      color: #d4d4d8;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.2s;
-    }
-
-    .font-btn:hover {
-      border-color: var(--accent-orange);
-      color: #fff;
-    }
-
-    .font-reset-btn {
-      background: transparent;
-      border: 1px solid #2e2e34;
-      color: var(--text-muted);
-      padding: 6px 9px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      cursor: pointer;
-      display: none;
-      transition: all 0.2s;
-    }
-
-    .font-reset-btn:hover {
-      border-color: var(--accent-red);
-      color: var(--accent-red);
-    }
-
-    /* Install Banner */
-    .install-banner {
-      width: 100%;
-      background: linear-gradient(90deg, rgba(255, 85, 0, 0.18), rgba(234, 179, 8, 0.12));
-      border: 1px solid var(--accent-orange);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 18px;
-      display: none;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
     }
 
-    .install-banner.visible {
-      display: flex;
-    }
-
-    .install-banner-text {
-      font-size: 0.82rem;
-      color: #f4f4f5;
-      font-weight: 500;
-    }
-
-    .install-now-btn {
-      background: var(--accent-orange);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 7px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* Header Section */
-    .logo-diamond {
-      width: 44px;
-      height: 44px;
-      border: 2px solid var(--accent-orange);
-      transform: rotate(45deg);
+    .brand {
       display: flex;
       align-items: center;
-      justify-content: center;
-      margin-bottom: 24px;
-      box-shadow: 0 0 18px rgba(255, 85, 0, 0.35);
-      background: rgba(255, 85, 0, 0.08);
+      gap: 12px;
     }
 
-    .logo-diamond svg {
-      transform: rotate(-45deg);
-      fill: var(--accent-orange);
-      width: 22px;
-      height: 22px;
+    .bolt {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #111;
     }
 
     h1 {
-      font-family: var(--app-font-display);
-      font-size: 2.2rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      background: linear-gradient(180deg, #ff7b00 0%, #ff3c00 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 25px rgba(255, 85, 0, 0.45);
-      margin-bottom: 6px;
-      text-align: center;
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
     }
 
-    .subtitle {
-      color: #a1a1aa;
+    .sub {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button,
+    .file-label {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
       font-size: 0.9rem;
-      margin-bottom: 32px;
-      text-align: center;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    /* Stats Grid */
-    .stats-grid {
+    button:hover,
+    .file-label:hover {
+      background: #252d3f;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #ff8800);
+      color: #111;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ff7b1a, #ffa024);
+    }
+
+    .btn-danger {
+      background: rgba(255, 46, 76, 0.15);
+      color: #ff7a8e;
+      border-color: rgba(255, 46, 76, 0.35);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .stats {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      width: 100%;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
     .stat-card {
-      background-color: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-bottom: 2px solid var(--accent-orange);
-      border-radius: 12px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .stat-card.bump {
-      animation: statBump 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    @keyframes statBump {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.06); border-color: var(--accent-yellow); }
-      100% { transform: scale(1); }
-    }
-
-    .stat-icon {
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .stat-value {
-      font-family: var(--app-font-display);
-      font-size: 2rem;
-      font-weight: 700;
-      line-height: 1.1;
-      margin-bottom: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
     }
 
     .stat-label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 1.5px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    /* Control Panel */
-    .control-panel {
-      background-color: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 20px;
-      width: 100%;
-      margin-bottom: 28px;
-    }
-
-    .task-input {
-      width: 100%;
-      background-color: var(--input-bg);
-      border: 1px solid #2e2e34;
-      border-radius: 8px;
-      padding: 14px 16px;
-      color: var(--text-main);
-      font-size: 1rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .task-input::placeholder {
-      color: #6b6b73;
-    }
-
-    .task-input:focus {
-      border-color: var(--accent-orange);
-      box-shadow: 0 0 0 2px rgba(255, 85, 0, 0.2);
-    }
-
-    .divider {
-      text-align: center;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #52525b;
-      margin: 14px 0;
-      letter-spacing: 1px;
-    }
-
-    .cards-selector-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .cards-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 1px;
-    }
-
-    .num-buttons {
-      display: flex;
-      gap: 6px;
-    }
-
-    .num-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
-      border: 1px solid #2e2e34;
-      background-color: var(--input-bg);
-      color: var(--text-muted);
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .num-btn:hover {
-      border-color: var(--accent-orange);
-      color: #fff;
-    }
-
-    .num-btn.active {
-      background-color: var(--accent-orange);
-      border-color: var(--accent-orange);
-      color: #fff;
-      box-shadow: 0 0 10px rgba(255, 85, 0, 0.4);
-    }
-
-    .cards-hint {
-      font-size: 0.8rem;
-      color: #a1a1aa;
-      margin-left: 4px;
-    }
-
-    .generate-btn {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 85, 0, 0.5);
-      background: linear-gradient(90deg, rgba(255, 85, 0, 0.15) 0%, rgba(255, 60, 0, 0.08) 100%);
-      color: var(--accent-orange);
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s;
-    }
-
-    .generate-btn:hover {
-      background: rgba(255, 85, 0, 0.25);
-      border-color: var(--accent-orange);
-      box-shadow: 0 0 15px rgba(255, 85, 0, 0.25);
-    }
-
-    /* Locked State for Generate Button */
-    .generate-btn.is-locked {
-      border-color: rgba(239, 68, 68, 0.45);
-      background: rgba(239, 68, 68, 0.08);
-      color: #f87171;
-      opacity: 0.85;
-    }
-
-    .generate-btn.is-locked:hover {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: var(--accent-red);
-      box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
-    }
-
-    .generate-btn.btn-shake {
-      animation: angryShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    .routine-hint {
-      text-align: center;
-      font-size: 0.72rem;
-      color: #6b6b73;
-      margin-top: 12px;
-    }
-
-    /* Angry Red Shake Pop-up Toast/Banner */
-    .angry-popup-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 9, 11, 0.72);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 1200;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s ease;
-    }
-
-    .angry-popup-backdrop.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .angry-popup-box {
-      background: linear-gradient(160deg, #2a0a0a 0%, #160909 100%);
-      border: 2px solid var(--accent-red);
-      border-bottom: 4px solid #dc2626;
-      border-radius: 16px;
-      padding: 26px 22px;
-      max-width: 380px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.9), 0 0 38px rgba(239, 68, 68, 0.55);
-      position: relative;
-    }
-
-    .angry-popup-backdrop.show .angry-popup-box {
-      animation: angryShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    @keyframes angryShake {
-      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-      12% { transform: translate3d(-10px, 0, 0) rotate(-1.5deg); }
-      25% { transform: translate3d(10px, 0, 0) rotate(1.5deg); }
-      38% { transform: translate3d(-9px, 0, 0) rotate(-1deg); }
-      50% { transform: translate3d(9px, 0, 0) rotate(1deg); }
-      65% { transform: translate3d(-5px, 0, 0) rotate(-0.5deg); }
-      80% { transform: translate3d(5px, 0, 0) rotate(0.5deg); }
-    }
-
-    .angry-icon-ring {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      background: rgba(239, 68, 68, 0.18);
-      border: 2px solid var(--accent-red);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent-red);
-      box-shadow: 0 0 20px rgba(239, 68, 68, 0.45);
-    }
-
-    .angry-title {
-      font-family: var(--app-font-display);
-      font-size: 1.55rem;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: #fca5a5;
-      margin-bottom: 8px;
-    }
-
-    .angry-message {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #fecaca;
-      line-height: 1.45;
-      margin-bottom: 20px;
-      word-break: break-word;
-    }
-
-    .angry-dismiss-btn {
-      width: 100%;
-      padding: 11px 16px;
-      border-radius: 8px;
-      border: 1px solid #f87171;
-      background: var(--accent-red);
-      color: #fff;
-      font-family: var(--app-font-display);
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .angry-dismiss-btn:hover {
-      background: #dc2626;
-    }
-
-    /* Settings Modal */
-    .settings-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 9, 11, 0.82);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 1150;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
-    }
-
-    .settings-backdrop.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .settings-modal {
-      background: var(--card-bg);
-      border: 1px solid #2e2e34;
-      border-top: 3px solid var(--accent-orange);
-      border-radius: 16px;
-      padding: 24px 20px;
-      max-width: 420px;
-      width: 100%;
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.85);
-    }
-
-    .settings-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-    }
-
-    .settings-title {
-      font-family: var(--app-font-display);
-      font-size: 1.3rem;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      color: #fff;
-    }
-
-    .settings-close-x {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.4rem;
-      cursor: pointer;
-      line-height: 1;
-      padding: 2px 6px;
-    }
-
-    .settings-close-x:hover {
-      color: #fff;
-    }
-
-    .settings-label {
-      display: block;
       font-size: 0.78rem;
-      font-weight: 700;
+      color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #d4d4d8;
-      margin-bottom: 8px;
+      letter-spacing: 0.05em;
     }
 
-    .settings-textarea {
-      width: 100%;
-      min-height: 84px;
-      background: var(--input-bg);
-      border: 1px solid #2e2e34;
-      border-radius: 8px;
-      padding: 12px;
-      color: #fff;
-      font-size: 0.92rem;
-      resize: vertical;
-      outline: none;
-      margin-bottom: 8px;
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--accent-2);
     }
 
-    .settings-textarea:focus {
-      border-color: var(--accent-orange);
+    .generator-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
     }
 
-    .settings-subhint {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-bottom: 18px;
-      line-height: 1.4;
+    .generator-box.locked {
+      border-color: rgba(255, 46, 76, 0.55);
+      box-shadow: 0 0 0 1px rgba(255, 46, 76, 0.25);
     }
 
-    .settings-actions {
+    .gen-row {
       display: flex;
-      gap: 10px;
       flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
     }
 
-    .settings-save-btn {
-      flex: 1;
-      padding: 11px 14px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent-orange);
-      color: #fff;
+    input[type="text"],
+    textarea,
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"] {
+      flex: 1 1 220px;
+    }
+
+    .angry-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 46, 76, 0.16);
+      border: 1px solid rgba(255, 46, 76, 0.5);
+      color: #ff9aa8;
       font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
     }
 
-    .settings-save-btn:hover {
-      background: #e04b00;
+    .generator-box.locked .angry-banner {
+      display: block;
     }
 
-    .settings-unlock-btn {
-      padding: 11px 14px;
-      border-radius: 8px;
-      border: 1px solid #2e2e34;
-      background: var(--input-bg);
-      color: #d4d4d8;
-      font-weight: 600;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .settings-unlock-btn:hover {
-      border-color: var(--accent-yellow);
-      color: var(--accent-yellow);
-    }
-
-    /* Task List Header */
-    .list-header {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .active-title {
-      font-family: var(--app-font-display);
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: #d4d4d8;
-    }
-
-    .delete-all-btn {
-      background: transparent;
-      border: 1px solid #2e2e34;
-      color: var(--text-muted);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-    }
-
-    .delete-all-btn:hover {
-      border-color: var(--accent-red);
-      color: var(--accent-red);
-      background: rgba(239, 68, 68, 0.08);
-    }
-
-    /* Task Cards & Yellow Completion Animations */
     .task-list {
-      width: 100%;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .task-item {
-      background-color: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 14px 16px;
+    .task-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: relative;
-      overflow: hidden;
-      transition: opacity 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 13px 15px;
     }
 
-    .task-item.just-completed {
-      animation: taskStrikePulse 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .task-card.critical {
+      border-left-color: var(--danger);
+      background: linear-gradient(90deg, rgba(255, 46, 76, 0.09), var(--panel) 35%);
     }
 
-    .task-item.just-completed::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent 0%, rgba(234, 179, 8, 0.35) 50%, transparent 100%);
-      transform: translateX(-100%);
-      animation: energySweep 0.42s ease-out forwards;
-      pointer-events: none;
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
     }
 
-    @keyframes taskStrikePulse {
-      0% { transform: scale(1); border-color: var(--accent-yellow); box-shadow: 0 0 0 rgba(234, 179, 8, 0); }
-      35% { transform: scale(1.025) translateX(4px); border-color: var(--accent-yellow); box-shadow: 0 0 20px rgba(234, 179, 8, 0.4); }
-      100% { transform: scale(0.99) translateX(0); opacity: 0.6; }
-    }
-
-    @keyframes energySweep {
-      100% { transform: translateX(100%); }
-    }
-
-    .task-item.completed {
-      opacity: 0.55;
-      border-color: #292516;
-    }
-
-    .task-item.completed .task-text {
-      color: var(--text-muted);
-    }
-
-    .task-text {
-      font-size: 0.92rem;
-      color: #f4f4f5;
-      word-break: break-word;
-      position: relative;
-      display: inline-block;
-      transition: color 0.25s ease;
-    }
-
-    .task-text::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 52%;
-      width: 100%;
-      height: 2px;
-      background: var(--accent-yellow);
-      transform: scaleX(0);
-      transform-origin: left center;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .task-item.completed .task-text::after {
-      transform: scaleX(1);
-    }
-
-    .task-left {
+    .task-main {
       display: flex;
       align-items: center;
       gap: 12px;
       flex: 1;
+      min-width: 0;
     }
 
-    .checkbox {
-      width: 22px;
-      height: 22px;
-      border-radius: 5px;
-      border: 2px solid #3f3f46;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
-      flex-shrink: 0;
+    .task-title {
+      font-weight: 700;
+      word-break: break-word;
     }
 
-    .checkbox:hover {
-      border-color: var(--accent-yellow);
-    }
-
-    .task-item.completed .checkbox {
-      background-color: var(--accent-yellow);
-      border-color: var(--accent-yellow);
-      box-shadow: 0 0 8px rgba(234, 179, 8, 0.45);
-      animation: checkPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    @keyframes checkPop {
-      0% { transform: scale(0.7); }
-      60% { transform: scale(1.25); }
-      100% { transform: scale(1); }
+    .badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(255, 46, 76, 0.2);
+      color: #ff8597;
     }
 
     .task-actions {
       display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
       align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+    }
+
+    .modal label {
+      display: block;
+      margin: 10px 0 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .modal textarea {
+      width: 100%;
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
       gap: 8px;
+      margin-top: 14px;
     }
 
-    .action-icon-btn {
-      background: transparent;
-      border: none;
-      color: #52525b;
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: color 0.15s;
-    }
-
-    .action-icon-btn.critical-btn.is-critical {
-      color: var(--accent-yellow);
-      filter: drop-shadow(0 0 6px rgba(234, 179, 8, 0.5));
-    }
-
-    .action-icon-btn.critical-btn:hover {
-      color: var(--accent-yellow);
-    }
-
-    .action-icon-btn.del-btn:hover {
-      color: var(--accent-red);
-    }
-
-    .empty-state {
-      text-align: center;
-      color: #52525b;
-      font-size: 0.85rem;
-      padding: 24px 0;
-    }
-
-    /* NINJA GO!! Hard Straight-Down Slam Modal */
-    .victory-overlay {
+    .victory-toast {
       position: fixed;
-      inset: 0;
-      background: rgba(9, 9, 11, 0.88);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 999;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s ease;
-    }
-
-    .victory-overlay.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #fireworks-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1000;
-    }
-
-    .slam-shockwave {
-      position: fixed;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      border: 4px solid rgba(255, 136, 0, 0.9);
-      box-shadow: 0 0 35px rgba(255, 85, 0, 0.85), inset 0 0 25px rgba(255, 190, 11, 0.6);
-      pointer-events: none;
-      z-index: 999;
-      opacity: 0;
-    }
-
-    .slam-shockwave.active {
-      animation: shockwaveExpand 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes shockwaveExpand {
-      0% { opacity: 1; transform: scale(0.6); border-width: 6px; }
-      100% { opacity: 0; transform: scale(4.2); border-width: 1px; }
-    }
-
-    .victory-modal {
-      background: radial-gradient(circle at top, #26160c 0%, #121215 75%);
-      border: 2px solid var(--accent-orange);
-      border-bottom: 4px solid #ffbe0b;
-      border-radius: 18px;
-      padding: 36px 28px;
-      max-width: 410px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 55px rgba(255, 85, 0, 0.5);
-      position: relative;
-      z-index: 1001;
-      overflow: hidden;
-      opacity: 0;
-      transform: translateY(-100vh);
-    }
-
-    .victory-overlay.show .victory-modal {
-      animation: hardStraightSlam 0.24s cubic-bezier(0.7, 0, 1, 1) forwards;
-    }
-
-    @keyframes hardStraightSlam {
-      0% { opacity: 0.4; transform: translateY(-100vh); }
-      85% { opacity: 1; transform: translateY(4px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    .victory-modal::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 60%;
-      height: 100%;
-      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.14), transparent);
-      transform: skewX(-25deg);
-      pointer-events: none;
-    }
-
-    .victory-overlay.show .victory-modal::before {
-      animation: modalSheen 0.65s 0.25s ease-out forwards;
-    }
-
-    @keyframes modalSheen {
-      100% { left: 160%; }
-    }
-
-    .spinjitzu-ring {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 18px;
-      border-radius: 50%;
-      border: 3px dashed var(--accent-orange);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: spinjitzu 3s linear infinite;
-      box-shadow: 0 0 28px rgba(255, 85, 0, 0.55);
-      background: rgba(255, 85, 0, 0.1);
-    }
-
-    .spinjitzu-ring svg {
-      fill: var(--accent-yellow);
-      width: 34px;
-      height: 34px;
-      animation: counterSpin 3s linear infinite;
-    }
-
-    @keyframes spinjitzu { 100% { transform: rotate(360deg); } }
-    @keyframes counterSpin { 100% { transform: rotate(-360deg); } }
-
-    .victory-badge {
-      display: inline-block;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--accent-yellow);
-      background: rgba(234, 179, 8, 0.12);
-      border: 1px solid rgba(234, 179, 8, 0.35);
-      padding: 4px 10px;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #111;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      padding: 12px 24px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      box-shadow: 0 10px 30px rgba(255, 107, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.25s ease;
+      z-index: 100;
     }
 
-    .victory-title {
-      font-family: var(--app-font-display);
-      font-size: 3rem;
-      font-weight: 700;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      background: linear-gradient(180deg, #fff3b0 0%, #ffbe0b 40%, #ff5500 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 18px rgba(255, 85, 0, 0.65));
-      margin-bottom: 10px;
-      line-height: 1.05;
+    .victory-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
-    .victory-sub {
-      color: #d4d4d8;
-      font-size: 0.92rem;
-      margin-bottom: 26px;
-      line-height: 1.5;
-    }
-
-    .victory-close-btn {
-      width: 100%;
-      padding: 14px 20px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(90deg, #ff5500 0%, #ff8800 100%);
-      color: #fff;
-      font-family: var(--app-font-display);
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 4px 20px rgba(255, 85, 0, 0.45);
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-
-    .victory-close-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(255, 85, 0, 0.65);
+    .offline-pill {
+      font-size: 0.78rem;
+      color: var(--success);
+      margin-top: 6px;
     }
   </style>
 </head>
 <body>
-
-  <div class="container">
-    <!-- Top Offline Indicator, Settings & Custom Font Toolbar -->
-    <div class="font-toolbar">
-      <div class="offline-pill" title="100% self-contained. Works without internet.">
-        <span class="offline-dot"></span>
-        <span>Offline App</span>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="bolt">⚡</div>
+        <div>
+          <h1>NINJAGO TASK MASTER</h1>
+          <p class="sub">Offline-first mission control</p>
+          <div id="swStatus" class="offline-pill">Checking offline cache...</div>
+        </div>
       </div>
 
-      <div class="font-controls">
-        <span class="font-badge" id="current-font-name">Font: System Ninja</span>
-        <input type="file" id="font-file-input" accept=".ttf,.otf,.woff,.woff2" hidden />
-        <button class="font-btn" id="upload-font-btn" title="Upload local .ttf, .otf, .woff, or .woff2">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-          </svg>
-          Font
-        </button>
-        <button class="font-reset-btn" id="reset-font-btn" title="Restore Default Fonts">Reset</button>
-        <button class="font-btn" id="open-settings-btn" title="Settings">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          Settings
-        </button>
+      <div class="toolbar">
+        <label class="file-label" for="fontInput">Font</label>
+        <input id="fontInput" type="file" accept=".ttf,.otf,.woff,.woff2" />
+        <button id="openSettingsBtn" type="button">Settings</button>
+        <button id="clearAllBtn" class="btn-danger" type="button">Delete All</button>
       </div>
-    </div>
+    </header>
 
-    <!-- One-Tap Android Install Banner -->
-    <div class="install-banner" id="install-banner">
-      <span class="install-banner-text">Install Ninjago Task Master on your phone!</span>
-      <button class="install-now-btn" id="install-now-btn">Install App</button>
-    </div>
-
-    <!-- Top Emblem -->
-    <div class="logo-diamond">
-      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-    </div>
-
-    <h1>NINJAGO TASK MASTER</h1>
-    <p class="subtitle">Your missions await, master ninja.</p>
-
-    <!-- 2x2 Stats Grid -->
-    <div class="stats-grid">
+    <section class="stats">
       <div class="stat-card">
-        <div class="stat-icon" style="color: #ef4444;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 11 12 14 22 4"></polyline>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-          </svg>
-        </div>
-        <div class="stat-value" id="stat-total">0</div>
-        <div class="stat-label">TOTAL MISSIONS</div>
+        <div class="stat-label">Active Missions</div>
+        <div id="activeCount" class="stat-value">0</div>
       </div>
-
-      <div class="stat-card" id="card-completed">
-        <div class="stat-icon" style="color: #22c55e;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
-            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
-            <path d="M4 22h16"></path>
-            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
-            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
-            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
-          </svg>
-        </div>
-        <div class="stat-value" id="stat-completed">0</div>
-        <div class="stat-label">COMPLETED</div>
-      </div>
-
       <div class="stat-card">
-        <div class="stat-icon" style="color: #eab308;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </div>
-        <div class="stat-value" id="stat-critical">0</div>
-        <div class="stat-label">CRITICAL</div>
+        <div class="stat-label">Completed</div>
+        <div id="doneCount" class="stat-value">0</div>
       </div>
-
-      <div class="stat-card" id="card-progress">
-        <div class="stat-icon" style="color: #ff5500;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
-          </svg>
-        </div>
-        <div class="stat-value" id="stat-progress">0%</div>
-        <div class="stat-label">PROGRESS</div>
+      <div class="stat-card">
+        <div class="stat-label">Generator State</div>
+        <div id="lockStatus" class="stat-value">READY</div>
       </div>
-    </div>
+    </section>
 
-    <!-- Input & Generator Box -->
-    <div class="control-panel">
-      <input 
-        type="text" 
-        id="task-input" 
-        class="task-input" 
-        placeholder="Type a task name and press Enter..." 
-        autocomplete="off"
-      />
-      
-      <div class="divider">OR</div>
-
-      <div class="cards-selector-row">
-        <span class="cards-label">CARDS:</span>
-        <div class="num-buttons" id="card-count-btns">
-          <button class="num-btn" data-count="1">1</button>
-          <button class="num-btn" data-count="2">2</button>
-          <button class="num-btn active" data-count="3">3</button>
-          <button class="num-btn" data-count="4">4</button>
-        </div>
-        <span class="cards-hint" id="cards-hint-text">3 cards will be generated</span>
+    <section id="generatorBox" class="generator-box">
+      <strong>Mission & Routine Generator</strong>
+      <div class="gen-row">
+        <input id="missionInput" type="text" placeholder="Enter a custom mission or press Generate Routine..." />
+        <select id="routineMode" aria-label="Routine category">
+          <option value="random">Random Routine</option>
+          <option value="morning">Morning Dojo</option>
+          <option value="study">Scroll Study</option>
+          <option value="training">Spinjitzu Training</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;">
+          <input id="criticalCheck" type="checkbox" />
+          Critical
+        </label>
+        <button id="generateBtn" class="btn-primary" type="button">Generate</button>
       </div>
+      <div id="angryBanner" class="angry-banner"></div>
+    </section>
 
-      <button class="generate-btn" id="generate-btn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="16 3 21 3 21 8"></polyline>
-          <line x1="4" y1="20" x2="21" y2="3"></line>
-          <polyline points="21 16 21 21 16 21"></polyline>
-          <line x1="15" y1="15" x2="21" y2="21"></line>
-          <line x1="4" y1="4" x2="9" y2="9"></line>
-        </svg>
-        <span id="generate-btn-text">Generate 3 Random Cards</span>
-      </button>
-
-      <div class="routine-hint">
-        Type a routine name first — morning, school, sports, workout, night, study
-      </div>
-    </div>
-
-    <!-- Active Tasks Section -->
-    <div class="list-header">
-      <div class="active-title" id="active-count-label">ACTIVE (0)</div>
-      <button class="delete-all-btn" id="delete-all-btn">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-        </svg>
-        Delete All
-      </button>
-    </div>
-
-    <div class="task-list" id="task-list"></div>
+    <section id="taskList" class="task-list"></section>
   </div>
 
-  <!-- Angry Red Shake Pop-up -->
-  <div class="angry-popup-backdrop" id="angry-popup">
-    <div class="angry-popup-box" role="alertdialog" aria-modal="true" aria-labelledby="angry-title">
-      <div class="angry-icon-ring">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-          <line x1="12" y1="9" x2="12" y2="13"></line>
-          <line x1="12" y1="17" x2="12.01" y2="17"></line>
-        </svg>
-      </div>
-      <div class="angry-title" id="angry-title">GENERATOR LOCKED!</div>
-      <p class="angry-message" id="angry-message-display">FINISH YOUR CURRENT MISSIONS FIRST, NINJA! NO MORE GENERATING!</p>
-      <button class="angry-dismiss-btn" id="angry-dismiss-btn">Got It!</button>
-    </div>
-  </div>
-
-  <!-- Settings Modal -->
-  <div class="settings-backdrop" id="settings-backdrop">
-    <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <div class="settings-header">
-        <div class="settings-title" id="settings-title">Dojo Settings</div>
-        <button class="settings-close-x" id="settings-close-x" aria-label="Close settings">&times;</button>
-      </div>
-
-      <label class="settings-label" for="angry-msg-input">Angry Pop-up Message</label>
-      <textarea
-        id="angry-msg-input"
-        class="settings-textarea"
-        placeholder="Type what the angry red pop-up says when you try to generate again..."
-      ></textarea>
-      <div class="settings-subhint">
-        Shows when you tap Generate after already generating cards. Unlocks automatically when all tasks are completed or deleted.
-      </div>
-
-      <div class="settings-actions">
-        <button class="settings-unlock-btn" id="manual-unlock-btn" type="button">Unlock Generator</button>
-        <button class="settings-save-btn" id="settings-save-btn" type="button">Save Message</button>
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <h2 id="settingsTitle">Dojo Settings</h2>
+      <label for="angryMessageInput">Angry Lock Message (shown after generating)</label>
+      <textarea id="angryMessageInput"></textarea>
+      <div class="modal-footer">
+        <button id="unlockBtn" class="btn-danger" type="button">Unlock Generator</button>
+        <button id="closeSettingsBtn" type="button">Close</button>
+        <button id="saveSettingsBtn" class="btn-primary" type="button">Save Message</button>
       </div>
     </div>
   </div>
 
-  <!-- NINJA GO!! Slam-Down Modal + Firework Trails -->
-  <div class="victory-overlay" id="victory-overlay">
-    <canvas id="fireworks-canvas"></canvas>
-    <div class="slam-shockwave" id="slam-shockwave"></div>
-    <div class="victory-modal">
-      <div class="spinjitzu-ring">
-        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-      </div>
-      <div class="victory-badge">100% Missions Cleared</div>
-      <div class="victory-title">NINJA GO!!</div>
-      <p class="victory-sub">All missions complete! True Spinjitzu mastery achieved.</p>
-      <button class="victory-close-btn" id="victory-close-btn">Continue Training</button>
-    </div>
-  </div>
+  <div id="victoryToast" class="victory-toast">NINJA GO!!</div>
 
   <script>
-    // ==========================================
-    // 0. SELF-CONTAINED PWA ICON, MANIFEST & OFFLINE WORKER
-    // ==========================================
-    (function initPWA() {
-      const iconCanvas = document.createElement('canvas');
-      iconCanvas.width = 512;
-      iconCanvas.height = 512;
-      const ctx = iconCanvas.getContext('2d');
+    const STORAGE_KEY = "ninjago_task_master_v2";
+    const ROUTINES = {
+      morning: [
+        "Hydrate & stretch for 10 minutes",
+        "Review today's top 3 priorities",
+        "Tidy training space before starting"
+      ],
+      study: [
+        "25-minute focused study block (no distractions)",
+        "Summarize key notes in your own words",
+        "Practice 5 tough review questions"
+      ],
+      training: [
+        "20 push-ups & core hold",
+        "15 minutes mobility or balance drills",
+        "Quick cool-down & reset"
+      ]
+    };
 
-      ctx.fillStyle = '#09090b';
-      ctx.fillRect(0, 0, 512, 512);
+    const defaultState = {
+      tasks: [],
+      locked: false,
+      angryMessage: "NO MORE GENERATING! Finish your current mission first, ninja!",
+      customFontDataUrl: null
+    };
 
-      ctx.save();
-      ctx.translate(256, 256);
-      ctx.rotate(Math.PI / 4);
-      ctx.strokeStyle = '#ff5500';
-      ctx.lineWidth = 22;
-      ctx.fillStyle = 'rgba(255, 85, 0, 0.14)';
-      ctx.fillRect(-135, -135, 270, 270);
-      ctx.strokeRect(-135, -135, 270, 270);
-      ctx.restore();
+    let state = loadState();
 
-      ctx.fillStyle = '#ff5500';
-      ctx.beginPath();
-      ctx.moveTo(276, 118);
-      ctx.lineTo(166, 274);
-      ctx.lineTo(256, 274);
-      ctx.lineTo(236, 394);
-      ctx.lineTo(346, 238);
-      ctx.lineTo(256, 238);
-      ctx.closePath();
-      ctx.fill();
+    const els = {
+      taskList: document.getElementById("taskList"),
+      missionInput: document.getElementById("missionInput"),
+      routineMode: document.getElementById("routineMode"),
+      criticalCheck: document.getElementById("criticalCheck"),
+      generateBtn: document.getElementById("generateBtn"),
+      generatorBox: document.getElementById("generatorBox"),
+      angryBanner: document.getElementById("angryBanner"),
+      activeCount: document.getElementById("activeCount"),
+      doneCount: document.getElementById("doneCount"),
+      lockStatus: document.getElementById("lockStatus"),
+      openSettingsBtn: document.getElementById("openSettingsBtn"),
+      closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+      saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+      unlockBtn: document.getElementById("unlockBtn"),
+      clearAllBtn: document.getElementById("clearAllBtn"),
+      settingsModal: document.getElementById("settingsModal"),
+      angryMessageInput: document.getElementById("angryMessageInput"),
+      fontInput: document.getElementById("fontInput"),
+      victoryToast: document.getElementById("victoryToast"),
+      swStatus: document.getElementById("swStatus")
+    };
 
-      const iconDataUrl = iconCanvas.toDataURL('image/png');
-      document.getElementById('apple-touch-icon').href = iconDataUrl;
-
-      const manifestObj = {
-        name: "Ninjago Task Master",
-        short_name: "Ninjago Tasks",
-        start_url: window.location.href,
-        display: "standalone",
-        background_color: "#09090b",
-        theme_color: "#09090b",
-        icons: [
-          { src: iconDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-      document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
-
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        const swCode = `
-          const CACHE_NAME = 'ninjago-task-master-v1';
-          self.addEventListener('install', (e) => {
-            e.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']))
-            );
-            self.skipWaiting();
-          });
-          self.addEventListener('fetch', (e) => {
-            e.respondWith(
-              caches.match(e.request).then((cached) => cached || fetch(e.request))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch {
+        return { ...defaultState };
       }
+    }
 
-      let deferredPrompt;
-      const installBanner = document.getElementById('install-banner');
-      const installNowBtn = document.getElementById('install-now-btn');
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("Storage save failed:", err);
+      }
+    }
 
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBanner.classList.add('visible');
-      });
-
-      installNowBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        installBanner.classList.remove('visible');
-      });
-    })();
-
-    // ==========================================
-    // 1. PERSISTENT OFFLINE CUSTOM FONT SYSTEM
-    // ==========================================
-    const FONT_STORAGE_KEY = 'ninjago_custom_font';
-    const uploadFontBtn = document.getElementById('upload-font-btn');
-    const fontFileInput = document.getElementById('font-file-input');
-    const resetFontBtn = document.getElementById('reset-font-btn');
-    const currentFontNameEl = document.getElementById('current-font-name');
-
-    function applyCustomFont(fontData) {
-      if (!fontData || !fontData.dataUrl) return;
-
-      const existingStyle = document.getElementById('custom-uploaded-font-style');
-      if (existingStyle) existingStyle.remove();
-
-      const style = document.createElement('style');
-      style.id = 'custom-uploaded-font-style';
-      style.textContent = `
+    function applyCustomFont(dataUrl) {
+      if (!dataUrl) return;
+      const styleId = "custom-uploaded-font";
+      let styleTag = document.getElementById(styleId);
+      if (!styleTag) {
+        styleTag = document.createElement("style");
+        styleTag.id = styleId;
+        document.head.appendChild(styleTag);
+      }
+      styleTag.textContent = `
         @font-face {
-          font-family: 'UserCustomNinjaFont';
-          src: url('${fontData.dataUrl}');
-          font-display: swap;
+          font-family: 'NinjaCustomFont';
+          src: url('${dataUrl}');
+        }
+        :root {
+          --font-main: 'NinjaCustomFont', system-ui, -apple-system, sans-serif;
         }
       `;
-      document.head.appendChild(style);
-
-      document.documentElement.style.setProperty('--app-font-body', "'UserCustomNinjaFont', var(--default-body-stack)");
-      document.documentElement.style.setProperty('--app-font-display', "'UserCustomNinjaFont', var(--default-display-stack)");
-
-      currentFontNameEl.textContent = `Font: ${fontData.name}`;
-      resetFontBtn.style.display = 'inline-block';
     }
 
-    function resetCustomFont() {
-      localStorage.removeItem(FONT_STORAGE_KEY);
-      const existingStyle = document.getElementById('custom-uploaded-font-style');
-      if (existingStyle) existingStyle.remove();
-
-      document.documentElement.style.setProperty('--app-font-body', "var(--default-body-stack)");
-      document.documentElement.style.setProperty('--app-font-display', "var(--default-display-stack)");
-
-      currentFontNameEl.textContent = 'Font: System Ninja';
-      resetFontBtn.style.display = 'none';
-      fontFileInput.value = '';
+    function showVictory() {
+      els.victoryToast.classList.add("show");
+      clearTimeout(showVictory._timer);
+      showVictory._timer = setTimeout(() => {
+        els.victoryToast.classList.remove("show");
+      }, 1500);
     }
 
-    uploadFontBtn.addEventListener('click', () => fontFileInput.click());
+    function pickRoutineMission(mode) {
+      const pools = mode === "random"
+        ? [...ROUTINES.morning, ...ROUTINES.study, ...ROUTINES.training]
+        : (ROUTINES[mode] || ROUTINES.training);
+      return pools[Math.floor(Math.random() * pools.length)];
+    }
 
-    fontFileInput.addEventListener('change', (e) => {
+    function handleGenerate() {
+      if (state.locked) {
+        els.angryBanner.textContent = state.angryMessage;
+        return;
+      }
+
+      const typed = els.missionInput.value.trim();
+      const title = typed || pickRoutineMission(els.routineMode.value);
+      const critical = els.criticalCheck.checked;
+
+      state.tasks.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        title,
+        critical,
+        done: false
+      });
+
+      state.locked = true;
+      els.missionInput.value = "";
+      els.criticalCheck.checked = false;
+      saveState();
+      render();
+    }
+
+    function toggleTask(id) {
+      const task = state.tasks.find((t) => t.id === id);
+      if (!task) return;
+      task.done = !task.done;
+      saveState();
+      render();
+      if (task.done) {
+        showVictory();
+      }
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter((t) => t.id !== id);
+      saveState();
+      render();
+    }
+
+    function render() {
+      const active = state.tasks.filter((t) => !t.done).length;
+      const done = state.tasks.filter((t) => t.done).length;
+
+      els.activeCount.textContent = active;
+      els.doneCount.textContent = done;
+      els.lockStatus.textContent = state.locked ? "LOCKED" : "READY";
+      els.lockStatus.style.color = state.locked ? "var(--danger)" : "var(--success)";
+
+      els.generatorBox.classList.toggle("locked", state.locked);
+      els.angryBanner.textContent = state.angryMessage;
+
+      els.taskList.innerHTML = "";
+      if (state.tasks.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "stat-card";
+        empty.style.color = "var(--muted)";
+        empty.textContent = "No missions yet. Generate a mission or routine above to begin.";
+        els.taskList.appendChild(empty);
+        return;
+      }
+
+      state.tasks.forEach((task) => {
+        const card = document.createElement("div");
+        card.className = `task-card ${task.critical ? "critical" : ""} ${task.done ? "done" : ""}`;
+
+        const main = document.createElement("div");
+        main.className = "task-main";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+        checkbox.addEventListener("change", () => toggleTask(task.id));
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "task-title";
+        titleWrap.textContent = task.title;
+
+        if (task.critical) {
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = "CRITICAL";
+          titleWrap.appendChild(badge);
+        }
+
+        main.append(checkbox, titleWrap);
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "Remove";
+        delBtn.addEventListener("click", () => deleteTask(task.id));
+
+        actions.appendChild(delBtn);
+        card.append(main, actions);
+        els.taskList.appendChild(card);
+      });
+    }
+
+    els.generateBtn.addEventListener("click", handleGenerate);
+    els.missionInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleGenerate();
+      }
+    });
+
+    els.openSettingsBtn.addEventListener("click", () => {
+      els.angryMessageInput.value = state.angryMessage;
+      els.settingsModal.classList.add("open");
+    });
+
+    els.closeSettingsBtn.addEventListener("click", () => {
+      els.settingsModal.classList.remove("open");
+    });
+
+    els.saveSettingsBtn.addEventListener("click", () => {
+      const msg = els.angryMessageInput.value.trim();
+      if (msg) {
+        state.angryMessage = msg;
+        saveState();
+        render();
+      }
+      els.settingsModal.classList.remove("open");
+    });
+
+    els.unlockBtn.addEventListener("click", () => {
+      state.locked = false;
+      saveState();
+      render();
+      els.settingsModal.classList.remove("open");
+    });
+
+    els.clearAllBtn.addEventListener("click", () => {
+      state.tasks = [];
+      state.locked = false;
+      saveState();
+      render();
+    });
+
+    els.fontInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = () => {
-        const fontData = {
-          name: file.name.replace(/\.[^/.]+$/, ''),
-          dataUrl: reader.result
-        };
-        try {
-          localStorage.setItem(FONT_STORAGE_KEY, JSON.stringify(fontData));
-        } catch (err) {}
-        applyCustomFont(fontData);
+        state.customFontDataUrl = reader.result;
+        applyCustomFont(state.customFontDataUrl);
+        saveState();
       };
       reader.readAsDataURL(file);
     });
 
-    resetFontBtn.addEventListener('click', resetCustomFont);
-
-    try {
-      const savedFont = JSON.parse(localStorage.getItem(FONT_STORAGE_KEY));
-      if (savedFont) applyCustomFont(savedFont);
-    } catch (e) {}
-
-    // ==========================================
-    // 2. SETTINGS & ANGRY POP-UP CONTROLS
-    // ==========================================
-    const ANGRY_MSG_KEY = 'ninjago_angry_message';
-    const LOCK_STATE_KEY = 'ninjago_gen_locked';
-    const DEFAULT_ANGRY_MSG = 'FINISH YOUR CURRENT MISSIONS FIRST, NINJA! NO MORE GENERATING!';
-
-    let angryMessage = DEFAULT_ANGRY_MSG;
-    try {
-      const storedMsg = localStorage.getItem(ANGRY_MSG_KEY);
-      if (storedMsg && storedMsg.trim()) angryMessage = storedMsg;
-    } catch (e) {}
-
-    let isGeneratorLocked = false;
-    try {
-      isGeneratorLocked = localStorage.getItem(LOCK_STATE_KEY) === 'true';
-    } catch (e) {}
-
-    const angryPopup = document.getElementById('angry-popup');
-    const angryMessageDisplay = document.getElementById('angry-message-display');
-    const angryDismissBtn = document.getElementById('angry-dismiss-btn');
-
-    const settingsBackdrop = document.getElementById('settings-backdrop');
-    const openSettingsBtn = document.getElementById('open-settings-btn');
-    const settingsCloseX = document.getElementById('settings-close-x');
-    const angryMsgInput = document.getElementById('angry-msg-input');
-    const settingsSaveBtn = document.getElementById('settings-save-btn');
-    const manualUnlockBtn = document.getElementById('manual-unlock-btn');
-
-    function setGeneratorLocked(locked) {
-      isGeneratorLocked = locked;
-      try {
-        localStorage.setItem(LOCK_STATE_KEY, String(locked));
-      } catch (e) {}
-      updateGenerateBtnAppearance();
-    }
-
-    function showAngryPopup() {
-      angryMessageDisplay.textContent = angryMessage;
-      // Trigger shake on the Generate button too
-      generateBtn.classList.remove('btn-shake');
-      void generateBtn.offsetWidth;
-      generateBtn.classList.add('btn-shake');
-
-      // Show & re-trigger shake on the red pop-up modal
-      angryPopup.classList.remove('show');
-      void angryPopup.offsetWidth;
-      angryPopup.classList.add('show');
-    }
-
-    angryDismissBtn.addEventListener('click', () => {
-      angryPopup.classList.remove('show');
-    });
-
-    angryPopup.addEventListener('click', (e) => {
-      if (e.target === angryPopup) angryPopup.classList.remove('show');
-    });
-
-    openSettingsBtn.addEventListener('click', () => {
-      angryMsgInput.value = angryMessage;
-      settingsBackdrop.classList.add('show');
-    });
-
-    function closeSettings() {
-      settingsBackdrop.classList.remove('show');
-    }
-
-    settingsCloseX.addEventListener('click', closeSettings);
-    settingsBackdrop.addEventListener('click', (e) => {
-      if (e.target === settingsBackdrop) closeSettings();
-    });
-
-    settingsSaveBtn.addEventListener('click', () => {
-      const nextMsg = angryMsgInput.value.trim();
-      angryMessage = nextMsg || DEFAULT_ANGRY_MSG;
-      try {
-        localStorage.setItem(ANGRY_MSG_KEY, angryMessage);
-      } catch (e) {}
-      closeSettings();
-    });
-
-    manualUnlockBtn.addEventListener('click', () => {
-      setGeneratorLocked(false);
-      closeSettings();
-    });
-
-    // ==========================================
-    // 3. ROUTINE CARD GENERATOR & TASK STATE
-    // ==========================================
-    const TASKS_STORAGE_KEY = 'ninjago_tasks_v1';
-    const ROUTINE_POOLS = {
-      morning: [
-        'Drink a full glass of water at sunrise',
-        'Make bed and clear training mat',
-        '10-minute Spinjitzu warm-up stretch',
-        'Pack mission gear and fuel up for breakfast'
-      ],
-      school: [
-        'Review key notes before class',
-        'Complete assigned practice problems',
-        'Organize notebooks and mission scrolls',
-        'Double-check deadlines and homework'
-      ],
-      sports: [
-        'Dynamic agility and footwork drills',
-        'Sprint intervals and stamina check',
-        'Practice core balance and reaction speed',
-        'Cool down and hydrate after training'
-      ],
-      workout: [
-        'Push-ups and bodyweight strength circuit',
-        'Plank holds for elemental core stability',
-        'Explosive jump squats and lunges',
-        'Full-body mobility and recovery stretch'
-      ],
-      night: [
-        'Prep tomorrow’s gear and outfit',
-        'Put screens away 45 minutes before rest',
-        'Log today’s wins and lessons learned',
-        'Wind down and recharge for next day'
-      ],
-      study: [
-        '25-minute deep focus block without distractions',
-        'Summarize concept in your own words',
-        'Quiz yourself on tricky definitions',
-        'Review missed items and make flashcards'
-      ],
-      general: [
-        'Complete an elemental focus sprint',
-        'Clear out one clutter spot in your zone',
-        'Tackle the hardest task first',
-        'Check in on daily mission progress'
-      ]
-    };
-
-    let tasks = [];
-    try {
-      tasks = JSON.parse(localStorage.getItem(TASKS_STORAGE_KEY)) || [];
-    } catch (e) {
-      tasks = [];
-    }
-
-    // If all existing tasks are already cleared or empty on load, ensure lock is released
-    if (tasks.length === 0 || tasks.every((t) => t.completed)) {
-      isGeneratorLocked = false;
-    }
-
-    let selectedCardCount = 3;
-    let lastAnimatedTaskId = null;
-    let victoryShownForCurrentRun = false;
-
-    const taskInput = document.getElementById('task-input');
-    const cardCountBtns = document.querySelectorAll('#card-count-btns .num-btn');
-    const cardsHintText = document.getElementById('cards-hint-text');
-    const generateBtnText = document.getElementById('generate-btn-text');
-    const generateBtn = document.getElementById('generate-btn');
-    const deleteAllBtn = document.getElementById('delete-all-btn');
-    const taskListEl = document.getElementById('task-list');
-
-    const statTotal = document.getElementById('stat-total');
-    const statCompleted = document.getElementById('stat-completed');
-    const statCritical = document.getElementById('stat-critical');
-    const statProgress = document.getElementById('stat-progress');
-    const activeCountLabel = document.getElementById('active-count-label');
-    const cardCompleted = document.getElementById('card-completed');
-    const cardProgress = document.getElementById('card-progress');
-
-    function saveTasks() {
-      try {
-        localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
-      } catch (e) {}
-    }
-
-    function updateGenerateBtnAppearance() {
-      const noun = selectedCardCount === 1 ? 'Card' : 'Cards';
-      generateBtn.classList.toggle('is-locked', isGeneratorLocked);
-      generateBtnText.textContent = isGeneratorLocked
-        ? `Locked — Finish Active Missions`
-        : `Generate ${selectedCardCount} Random ${noun}`;
-    }
-
-    function updateCardCountUI(count) {
-      selectedCardCount = count;
-      cardCountBtns.forEach((btn) => {
-        btn.classList.toggle('active', Number(btn.dataset.count) === count);
-      });
-      const noun = count === 1 ? 'card' : 'cards';
-      cardsHintText.textContent = `${count} ${noun} will be generated`;
-      updateGenerateBtnAppearance();
-    }
-
-    cardCountBtns.forEach((btn) => {
-      btn.addEventListener('click', () => updateCardCountUI(Number(btn.dataset.count)));
-    });
-
-    function addTask(text, critical = false) {
-      const trimmed = text.trim();
-      if (!trimmed) return;
-      tasks.unshift({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        text: trimmed,
-        completed: false,
-        critical: Boolean(critical)
-      });
-      if (tasks.some((t) => !t.completed)) {
-        victoryShownForCurrentRun = false;
+    function registerOfflineWorker() {
+      if (!("serviceWorker" in navigator)) {
+        els.swStatus.textContent = "Offline worker unsupported in this browser";
+        return;
       }
-      saveTasks();
-      render();
-    }
-
-    function pickRoutinePool(queryText) {
-      const lower = queryText.toLowerCase();
-      for (const key of Object.keys(ROUTINE_POOLS)) {
-        if (key !== 'general' && lower.includes(key)) {
-          return ROUTINE_POOLS[key];
-        }
-      }
-      return ROUTINE_POOLS.general;
-    }
-
-    function generateCards() {
-      // Block generation if already generated once and show angry red shake pop-up
-      if (isGeneratorLocked) {
-        showAngryPopup();
+      if (location.protocol !== "https:" && location.hostname !== "localhost") {
+        els.swStatus.textContent = "Requires HTTPS for offline worker";
         return;
       }
 
-      const pool = [...pickRoutinePool(taskInput.value)];
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      const chosen = pool.slice(0, selectedCardCount);
-      chosen.forEach((label) => addTask(label, false));
+      const swCode = `
+        const CACHE_NAME = "ninjago-task-master-cache-v1";
+        const PAGE_URL = ${JSON.stringify(location.href)};
 
-      // Lock generator immediately after generating 1, 2, 3, or 4 cards
-      setGeneratorLocked(true);
-    }
-
-    taskInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        addTask(taskInput.value);
-        taskInput.value = '';
-      }
-    });
-
-    generateBtn.addEventListener('click', generateCards);
-
-    deleteAllBtn.addEventListener('click', () => {
-      tasks = [];
-      victoryShownForCurrentRun = false;
-      setGeneratorLocked(false);
-      saveTasks();
-      render();
-    });
-
-    function bumpStatCard(el) {
-      if (!el) return;
-      el.classList.remove('bump');
-      void el.offsetWidth;
-      el.classList.add('bump');
-    }
-
-    function toggleComplete(id) {
-      const target = tasks.find((t) => t.id === id);
-      if (!target) return;
-      target.completed = !target.completed;
-      lastAnimatedTaskId = target.completed ? id : null;
-      saveTasks();
-      render();
-
-      if (target.completed) {
-        bumpStatCard(cardCompleted);
-        bumpStatCard(cardProgress);
-      }
-
-      const allDone = tasks.length > 0 && tasks.every((t) => t.completed);
-      if (allDone) {
-        setGeneratorLocked(false);
-        if (!victoryShownForCurrentRun) {
-          victoryShownForCurrentRun = true;
-          setTimeout(triggerVictorySlam, 260);
-        }
-      } else {
-        victoryShownForCurrentRun = false;
-      }
-    }
-
-    function toggleCritical(id) {
-      const target = tasks.find((t) => t.id === id);
-      if (!target) return;
-      target.critical = !target.critical;
-      saveTasks();
-      render();
-    }
-
-    function deleteTask(id) {
-      tasks = tasks.filter((t) => t.id !== id);
-      if (tasks.length === 0 || tasks.every((t) => t.completed)) {
-        victoryShownForCurrentRun = false;
-        setGeneratorLocked(false);
-      }
-      saveTasks();
-      render();
-    }
-
-    function escapeHTML(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function render() {
-      const total = tasks.length;
-      const completedCount = tasks.filter((t) => t.completed).length;
-      const criticalCount = tasks.filter((t) => t.critical).length;
-      const activeCount = total - completedCount;
-      const pct = total === 0 ? 0 : Math.round((completedCount / total) * 100);
-
-      statTotal.textContent = total;
-      statCompleted.textContent = completedCount;
-      statCritical.textContent = criticalCount;
-      statProgress.textContent = `${pct}%`;
-      activeCountLabel.textContent = `ACTIVE (${activeCount})`;
-      updateGenerateBtnAppearance();
-
-      if (tasks.length === 0) {
-        taskListEl.innerHTML = `<div class="empty-state">No active missions yet. Type a task or generate cards above.</div>`;
-        return;
-      }
-
-      taskListEl.innerHTML = tasks.map((task) => {
-        const justDone = task.id === lastAnimatedTaskId ? 'just-completed' : '';
-        const completedCls = task.completed ? 'completed' : '';
-        const critCls = task.critical ? 'is-critical' : '';
-        return `
-          <div class="task-item ${completedCls} ${justDone}" data-id="${task.id}">
-            <div class="task-left">
-              <button class="checkbox" type="button" aria-label="Complete mission" onclick="toggleComplete('${task.id}')">
-                ${task.completed ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ''}
-              </button>
-              <span class="task-text">${escapeHTML(task.text)}</span>
-            </div>
-            <div class="task-actions">
-              <button class="action-icon-btn critical-btn ${critCls}" type="button" title="Mark Critical" onclick="toggleCritical('${task.id}')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="${task.critical ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                </svg>
-              </button>
-              <button class="action-icon-btn del-btn" type="button" title="Delete Mission" onclick="deleteTask('${task.id}')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      lastAnimatedTaskId = null;
-    }
-
-    // ==========================================
-    // 4. NINJA GO!! VICTORY SLAM & FIREWORKS
-    // ==========================================
-    const victoryOverlay = document.getElementById('victory-overlay');
-    const victoryCloseBtn = document.getElementById('victory-close-btn');
-    const slamShockwave = document.getElementById('slam-shockwave');
-    const fwCanvas = document.getElementById('fireworks-canvas');
-    const fwCtx = fwCanvas.getContext('2d');
-
-    let particles = [];
-    let fwAnimId = null;
-
-    function resizeFireworks() {
-      fwCanvas.width = window.innerWidth;
-      fwCanvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeFireworks);
-    resizeFireworks();
-
-    function spawnBurst(x, y) {
-      const palette = ['#ff5500', '#ffbe0b', '#ff8800', '#fff3b0', '#ef4444'];
-      const count = 48;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-        const speed = 2.5 + Math.random() * 6.5;
-        particles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 1,
-          decay: 0.015 + Math.random() * 0.015,
-          color: palette[Math.floor(Math.random() * palette.length)],
-          size: 2.5 + Math.random() * 2.5
+        self.addEventListener("install", (event) => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll([PAGE_URL]))
+          );
+          self.skipWaiting();
         });
-      }
+
+        self.addEventListener("activate", (event) => {
+          event.waitUntil(
+            caches.keys().then((keys) =>
+              Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+            )
+          );
+          self.clients.claim();
+        });
+
+        self.addEventListener("fetch", (event) => {
+          if (event.request.method !== "GET") return;
+          event.respondWith(
+            caches.match(event.request).then((cached) => {
+              if (cached) return cached;
+              return fetch(event.request)
+                .then((response) => {
+                  const copy = response.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                  return response;
+                })
+                .catch(() => caches.match(PAGE_URL));
+            })
+          );
+        });
+      `;
+
+      const blob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(blob);
+
+      navigator.serviceWorker
+        .register(swUrl)
+        .then((reg) => {
+          URL.revokeObjectURL(swUrl);
+          els.swStatus.textContent = "Offline cache active";
+          if (reg.installing) {
+            reg.installing.addEventListener("statechange", (ev) => {
+              if (ev.target.state === "activated") {
+                els.swStatus.textContent = "Offline cache ready";
+              }
+            });
+          }
+        })
+        .catch((err) => {
+          URL.revokeObjectURL(swUrl);
+          console.warn("SW registration note:", err);
+          els.swStatus.textContent = "Online loaded (browser cache active)";
+        });
     }
 
-    function stepFireworks() {
-      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
-      particles = particles.filter((p) => p.alpha > 0.02);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.11;
-        p.vx *= 0.985;
-        p.alpha -= p.decay;
-
-        fwCtx.save();
-        fwCtx.globalAlpha = Math.max(0, p.alpha);
-        fwCtx.fillStyle = p.color;
-        fwCtx.shadowColor = p.color;
-        fwCtx.shadowBlur = 10;
-        fwCtx.beginPath();
-        fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        fwCtx.fill();
-        fwCtx.restore();
-      }
-      if (particles.length > 0) {
-        fwAnimId = requestAnimationFrame(stepFireworks);
-      } else {
-        fwAnimId = null;
-      }
-    }
-
-    function triggerVictorySlam() {
-      victoryOverlay.classList.add('show');
-
-      slamShockwave.style.left = `${window.innerWidth / 2 - 60}px`;
-      slamShockwave.style.top = `${window.innerHeight / 2 - 60}px`;
-      slamShockwave.classList.remove('active');
-      void slamShockwave.offsetWidth;
-      slamShockwave.classList.add('active');
-
-      setTimeout(() => {
-        spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.45);
-        spawnBurst(window.innerWidth * 0.28, window.innerHeight * 0.35);
-        spawnBurst(window.innerWidth * 0.72, window.innerHeight * 0.35);
-        if (!fwAnimId) stepFireworks();
-      }, 210);
-    }
-
-    victoryCloseBtn.addEventListener('click', () => {
-      victoryOverlay.classList.remove('show');
-    });
-
+    applyCustomFont(state.customFontDataUrl);
     render();
+    registerOfflineWorker();
   </script>
 </body>
 </html>
