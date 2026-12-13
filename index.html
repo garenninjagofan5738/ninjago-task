@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ninjago Tasks" />
   <title>Ninjago Task Master</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
   <style>
     :root {
       --bg-dark: #09090b;
@@ -27,7 +29,7 @@
       --app-font-display: var(--default-display-stack);
     }
 
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -45,7 +47,7 @@
       overflow-x: hidden;
     }
 
-    input, button, textarea {
+    input, button {
       font-family: inherit;
     }
 
@@ -58,6 +60,7 @@
       position: relative;
     }
 
+    /* Top Status & Font Bar */
     .font-toolbar {
       width: 100%;
       display: flex;
@@ -91,17 +94,11 @@
       box-shadow: 0 0 6px var(--accent-yellow);
     }
 
-    .offline-pill.ready .offline-dot {
-      background-color: var(--accent-green);
-      box-shadow: 0 0 6px var(--accent-green);
-    }
-
     .font-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       margin-left: auto;
-      flex-wrap: wrap;
     }
 
     .font-badge {
@@ -111,7 +108,7 @@
       border: 1px solid var(--card-border);
       padding: 5px 10px;
       border-radius: 6px;
-      max-width: 135px;
+      max-width: 150px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -121,14 +118,14 @@
       background: var(--card-bg);
       border: 1px solid #2e2e34;
       color: #d4d4d8;
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 6px;
       font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       transition: all 0.2s;
     }
 
@@ -149,15 +146,12 @@
       transition: all 0.2s;
     }
 
-    .font-reset-btn.visible {
-      display: inline-block;
-    }
-
     .font-reset-btn:hover {
       border-color: var(--accent-red);
       color: var(--accent-red);
     }
 
+    /* Install Banner (Shows automatically on Android Chrome when installable) */
     .install-banner {
       width: 100%;
       background: linear-gradient(90deg, rgba(255, 85, 0, 0.18), rgba(234, 179, 8, 0.12));
@@ -193,6 +187,7 @@
       white-space: nowrap;
     }
 
+    /* Header Section */
     .logo-diamond {
       width: 44px;
       height: 44px;
@@ -234,6 +229,7 @@
       text-align: center;
     }
 
+    /* Stats Grid */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -289,6 +285,7 @@
       text-transform: uppercase;
     }
 
+    /* Control Panel */
     .control-panel {
       background-color: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -402,23 +399,6 @@
       box-shadow: 0 0 15px rgba(255, 85, 0, 0.25);
     }
 
-    .generate-btn.is-locked {
-      border-color: rgba(239, 68, 68, 0.45);
-      background: rgba(239, 68, 68, 0.08);
-      color: #f87171;
-      opacity: 0.85;
-    }
-
-    .generate-btn.is-locked:hover {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: var(--accent-red);
-      box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
-    }
-
-    .generate-btn.btn-shake {
-      animation: angryShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
     .routine-hint {
       text-align: center;
       font-size: 0.72rem;
@@ -426,238 +406,7 @@
       margin-top: 12px;
     }
 
-    .angry-popup-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 9, 11, 0.72);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 1200;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s ease;
-    }
-
-    .angry-popup-backdrop.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .angry-popup-box {
-      background: linear-gradient(160deg, #2a0a0a 0%, #160909 100%);
-      border: 2px solid var(--accent-red);
-      border-bottom: 4px solid #dc2626;
-      border-radius: 16px;
-      padding: 26px 22px;
-      max-width: 380px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.9), 0 0 38px rgba(239, 68, 68, 0.55);
-      position: relative;
-    }
-
-    .angry-popup-backdrop.show .angry-popup-box {
-      animation: angryShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    @keyframes angryShake {
-      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-      12% { transform: translate3d(-10px, 0, 0) rotate(-1.5deg); }
-      25% { transform: translate3d(10px, 0, 0) rotate(1.5deg); }
-      38% { transform: translate3d(-9px, 0, 0) rotate(-1deg); }
-      50% { transform: translate3d(9px, 0, 0) rotate(1deg); }
-      65% { transform: translate3d(-5px, 0, 0) rotate(-0.5deg); }
-      80% { transform: translate3d(5px, 0, 0) rotate(0.5deg); }
-    }
-
-    .angry-icon-ring {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      background: rgba(239, 68, 68, 0.18);
-      border: 2px solid var(--accent-red);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent-red);
-      box-shadow: 0 0 20px rgba(239, 68, 68, 0.45);
-    }
-
-    .angry-title {
-      font-family: var(--app-font-display);
-      font-size: 1.55rem;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: #fca5a5;
-      margin-bottom: 8px;
-    }
-
-    .angry-message {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #fecaca;
-      line-height: 1.45;
-      margin-bottom: 20px;
-      word-break: break-word;
-    }
-
-    .angry-dismiss-btn {
-      width: 100%;
-      padding: 11px 16px;
-      border-radius: 8px;
-      border: 1px solid #f87171;
-      background: var(--accent-red);
-      color: #fff;
-      font-family: var(--app-font-display);
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .angry-dismiss-btn:hover {
-      background: #dc2626;
-    }
-
-    .settings-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 9, 11, 0.82);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 1150;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
-    }
-
-    .settings-backdrop.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .settings-modal {
-      background: var(--card-bg);
-      border: 1px solid #2e2e34;
-      border-top: 3px solid var(--accent-orange);
-      border-radius: 16px;
-      padding: 24px 20px;
-      max-width: 420px;
-      width: 100%;
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.85);
-    }
-
-    .settings-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-    }
-
-    .settings-title {
-      font-family: var(--app-font-display);
-      font-size: 1.3rem;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      color: #fff;
-    }
-
-    .settings-close-x {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.4rem;
-      cursor: pointer;
-      line-height: 1;
-      padding: 2px 6px;
-    }
-
-    .settings-close-x:hover {
-      color: #fff;
-    }
-
-    .settings-label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #d4d4d8;
-      margin-bottom: 8px;
-    }
-
-    .settings-textarea {
-      width: 100%;
-      min-height: 84px;
-      background: var(--input-bg);
-      border: 1px solid #2e2e34;
-      border-radius: 8px;
-      padding: 12px;
-      color: #fff;
-      font-size: 0.92rem;
-      resize: vertical;
-      outline: none;
-      margin-bottom: 8px;
-    }
-
-    .settings-textarea:focus {
-      border-color: var(--accent-orange);
-    }
-
-    .settings-subhint {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-bottom: 18px;
-      line-height: 1.4;
-    }
-
-    .settings-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .settings-save-btn {
-      flex: 1;
-      padding: 11px 14px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent-orange);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .settings-save-btn:hover {
-      background: #e04b00;
-    }
-
-    .settings-unlock-btn {
-      padding: 11px 14px;
-      border-radius: 8px;
-      border: 1px solid #2e2e34;
-      background: var(--input-bg);
-      color: #d4d4d8;
-      font-weight: 600;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .settings-unlock-btn:hover {
-      border-color: var(--accent-yellow);
-      color: var(--accent-yellow);
-    }
-
+    /* Task List Header */
     .list-header {
       width: 100%;
       display: flex;
@@ -695,6 +444,7 @@
       background: rgba(239, 68, 68, 0.08);
     }
 
+    /* Task Cards & Yellow Completion Animations */
     .task-list {
       width: 100%;
       display: flex;
@@ -850,6 +600,7 @@
       padding: 24px 0;
     }
 
+    /* NINJA GO!! Hard Straight-Down Slam Modal */
     .victory-overlay {
       position: fixed;
       inset: 0;
@@ -868,6 +619,36 @@
     .victory-overlay.show {
       opacity: 1;
       pointer-events: auto;
+    }
+
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .slam-shockwave {
+      position: fixed;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 136, 0, 0.9);
+      box-shadow: 0 0 35px rgba(255, 85, 0, 0.85), inset 0 0 25px rgba(255, 190, 11, 0.6);
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0;
+    }
+
+    .slam-shockwave.active {
+      animation: shockwaveExpand 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0% { opacity: 1; transform: scale(0.6); border-width: 6px; }
+      100% { opacity: 0; transform: scale(4.2); border-width: 1px; }
     }
 
     .victory-modal {
@@ -895,6 +676,26 @@
       0% { opacity: 0.4; transform: translateY(-100vh); }
       85% { opacity: 1; transform: translateY(4px); }
       100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .victory-modal::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      transform: skewX(-25deg);
+      pointer-events: none;
+    }
+
+    .victory-overlay.show .victory-modal::before {
+      animation: modalSheen 0.65s 0.25s ease-out forwards;
+    }
+
+    @keyframes modalSheen {
+      100% { left: 160%; }
     }
 
     .spinjitzu-ring {
@@ -982,39 +783,35 @@
 <body>
 
   <div class="container">
+    <!-- Top Offline Indicator & Custom Font Toolbar -->
     <div class="font-toolbar">
-      <div class="offline-pill" id="offline-pill" title="Works offline once cached via service worker">
+      <div class="offline-pill" title="100% self-contained. Works without internet.">
         <span class="offline-dot"></span>
-        <span id="offline-status-text">Caching...</span>
+        <span>Offline App</span>
       </div>
 
       <div class="font-controls">
         <span class="font-badge" id="current-font-name">Font: System Ninja</span>
         <input type="file" id="font-file-input" accept=".ttf,.otf,.woff,.woff2" hidden />
-        <button class="font-btn" id="upload-font-btn" type="button" title="Upload local .ttf, .otf, .woff, or .woff2">
+        <button class="font-btn" id="upload-font-btn" title="Upload local .ttf, .otf, .woff, or .woff2">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="17 8 12 3 7 8"></polyline>
             <line x1="12" y1="3" x2="12" y2="15"></line>
           </svg>
-          Font
+          Upload Font
         </button>
-        <button class="font-reset-btn" id="reset-font-btn" type="button" title="Restore Default Fonts">Reset</button>
-        <button class="font-btn" id="open-settings-btn" type="button" title="Settings">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          Settings
-        </button>
+        <button class="font-reset-btn" id="reset-font-btn" title="Restore Default Fonts">Reset</button>
       </div>
     </div>
 
+    <!-- One-Tap Android Install Banner -->
     <div class="install-banner" id="install-banner">
       <span class="install-banner-text">Install Ninjago Task Master on your phone!</span>
-      <button class="install-now-btn" id="install-now-btn" type="button">Install App</button>
+      <button class="install-now-btn" id="install-now-btn">Install App</button>
     </div>
 
+    <!-- Top Emblem -->
     <div class="logo-diamond">
       <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
     </div>
@@ -1022,8 +819,9 @@
     <h1>NINJAGO TASK MASTER</h1>
     <p class="subtitle">Your missions await, master ninja.</p>
 
+    <!-- 2x2 Stats Grid -->
     <div class="stats-grid">
-      <div class="stat-card" id="card-total">
+      <div class="stat-card">
         <div class="stat-icon" style="color: #ef4444;">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 11 12 14 22 4"></polyline>
@@ -1049,7 +847,7 @@
         <div class="stat-label">COMPLETED</div>
       </div>
 
-      <div class="stat-card" id="card-critical">
+      <div class="stat-card">
         <div class="stat-icon" style="color: #eab308;">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
@@ -1070,29 +868,30 @@
       </div>
     </div>
 
+    <!-- Input & Generator Box -->
     <div class="control-panel">
-      <input
-        type="text"
-        id="task-input"
-        class="task-input"
-        placeholder="Type a task name and press Enter..."
+      <input 
+        type="text" 
+        id="task-input" 
+        class="task-input" 
+        placeholder="Type a task name and press Enter..." 
         autocomplete="off"
       />
-
+      
       <div class="divider">OR</div>
 
       <div class="cards-selector-row">
         <span class="cards-label">CARDS:</span>
         <div class="num-buttons" id="card-count-btns">
-          <button class="num-btn" type="button" data-count="1">1</button>
-          <button class="num-btn" type="button" data-count="2">2</button>
-          <button class="num-btn active" type="button" data-count="3">3</button>
-          <button class="num-btn" type="button" data-count="4">4</button>
+          <button class="num-btn" data-count="1">1</button>
+          <button class="num-btn" data-count="2">2</button>
+          <button class="num-btn active" data-count="3">3</button>
+          <button class="num-btn" data-count="4">4</button>
         </div>
         <span class="cards-hint" id="cards-hint-text">3 cards will be generated</span>
       </div>
 
-      <button class="generate-btn" id="generate-btn" type="button">
+      <button class="generate-btn" id="generate-btn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="16 3 21 3 21 8"></polyline>
           <line x1="4" y1="20" x2="21" y2="3"></line>
@@ -1100,511 +899,629 @@
           <line x1="15" y1="15" x2="21" y2="21"></line>
           <line x1="4" y1="4" x2="9" y2="9"></line>
         </svg>
-        <span id="generate-btn-label">Generate Routine</span>
+        <span id="generate-btn-text">Generate 3 Random Cards</span>
       </button>
 
-      <div class="routine-hint">Generator locks once active missions are created until cleared or unlocked in Settings.</div>
+      <div class="routine-hint">
+        Type a routine name first — morning, school, sports, workout, night, study
+      </div>
     </div>
 
+    <!-- Active Tasks Section -->
     <div class="list-header">
-      <div class="active-title">ACTIVE MISSIONS</div>
-      <button class="delete-all-btn" id="delete-all-btn" type="button">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="active-title" id="active-count-label">ACTIVE (0)</div>
+      <button class="delete-all-btn" id="delete-all-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6l-1 14H6L5 6"></path>
-          <path d="M10 11v6"></path>
-          <path d="M14 11v6"></path>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
         </svg>
-        Clear All
+        Delete All
       </button>
     </div>
 
     <div class="task-list" id="task-list"></div>
   </div>
 
-  <!-- Angry Lock Pop-up -->
-  <div class="angry-popup-backdrop" id="angry-popup-backdrop">
-    <div class="angry-popup-box">
-      <div class="angry-icon-ring">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
-      </div>
-      <div class="angry-title">GENERATOR LOCKED!</div>
-      <div class="angry-message" id="angry-popup-message">Finish your current missions first, ninja!</div>
-      <button class="angry-dismiss-btn" id="angry-dismiss-btn" type="button">Back to Training</button>
-    </div>
-  </div>
-
-  <!-- Settings Modal -->
-  <div class="settings-backdrop" id="settings-backdrop">
-    <div class="settings-modal">
-      <div class="settings-header">
-        <div class="settings-title">Dojo Settings</div>
-        <button class="settings-close-x" id="settings-close-x" type="button" aria-label="Close">&times;</button>
-      </div>
-      <label class="settings-label" for="angry-message-input">Angry Lock Message</label>
-      <textarea class="settings-textarea" id="angry-message-input"></textarea>
-      <p class="settings-subhint">Shown when you press Generate while missions are locked. Use Unlock Generator to generate new cards anytime.</p>
-      <div class="settings-actions">
-        <button class="settings-unlock-btn" id="settings-unlock-btn" type="button">Unlock Generator</button>
-        <button class="settings-save-btn" id="settings-save-btn" type="button">Save Settings</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- NINJA GO!! Victory Modal -->
+  <!-- NINJA GO!! Slam-Down Modal + Firework Trails -->
   <div class="victory-overlay" id="victory-overlay">
+    <canvas id="fireworks-canvas"></canvas>
+    <div class="slam-shockwave" id="slam-shockwave"></div>
     <div class="victory-modal">
       <div class="spinjitzu-ring">
         <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
       </div>
-      <div class="victory-badge">All Missions Complete</div>
+      <div class="victory-badge">100% Missions Cleared</div>
       <div class="victory-title">NINJA GO!!</div>
-      <p class="victory-sub">Every mission is complete. True Spinjitzu focus achieved!</p>
-      <button class="victory-close-btn" id="victory-close-btn" type="button">Continue</button>
+      <p class="victory-sub">All missions complete! True Spinjitzu mastery achieved.</p>
+      <button class="victory-close-btn" id="victory-close-btn">Continue Training</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "ninjago_task_master_state_v1";
-    const ROUTINE_POOL = [
-      "10-minute Spinjitzu warm-up & mobility",
-      "Deep focus sprint: tackle the hardest task first",
-      "Review training notes & clear distractions",
-      "20 push-ups + 45s core hold",
-      "Organize desk & prep tomorrow's top mission",
-      "Hydrate & reset posture for 5 minutes",
-      "Practice 10 rapid-fire review drills",
-      "Check off one small win before moving on"
-    ];
+    // ==========================================
+    // 0. SELF-CONTAINED PWA ICON, MANIFEST & OFFLINE WORKER
+    // ==========================================
+    (function initPWA() {
+      // 1. Draw a crisp 512x512 Ninjago Lightning App Icon onto a canvas
+      const iconCanvas = document.createElement('canvas');
+      iconCanvas.width = 512;
+      iconCanvas.height = 512;
+      const ctx = iconCanvas.getContext('2d');
 
-    const defaultState = {
-      tasks: [],
-      cardCount: 3,
-      locked: false,
-      angryMessage: "NO NEW CARDS YET! Finish your active missions first, ninja!",
-      fontName: "System Ninja",
-      fontDataUrl: null
-    };
+      // Dark background
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(0, 0, 512, 512);
 
-    let state = loadState();
-    let deferredInstallPrompt = null;
+      // Orange rotated diamond border
+      ctx.save();
+      ctx.translate(256, 256);
+      ctx.rotate(Math.PI / 4);
+      ctx.strokeStyle = '#ff5500';
+      ctx.lineWidth = 22;
+      ctx.fillStyle = 'rgba(255, 85, 0, 0.14)';
+      ctx.fillRect(-135, -135, 270, 270);
+      ctx.strokeRect(-135, -135, 270, 270);
+      ctx.restore();
 
-    const els = {
-      offlinePill: document.getElementById("offline-pill"),
-      offlineStatusText: document.getElementById("offline-status-text"),
-      currentFontName: document.getElementById("current-font-name"),
-      fontFileInput: document.getElementById("font-file-input"),
-      uploadFontBtn: document.getElementById("upload-font-btn"),
-      resetFontBtn: document.getElementById("reset-font-btn"),
-      openSettingsBtn: document.getElementById("open-settings-btn"),
-      installBanner: document.getElementById("install-banner"),
-      installNowBtn: document.getElementById("install-now-btn"),
-      statTotal: document.getElementById("stat-total"),
-      statCompleted: document.getElementById("stat-completed"),
-      statCritical: document.getElementById("stat-critical"),
-      statProgress: document.getElementById("stat-progress"),
-      cardTotal: document.getElementById("card-total"),
-      cardCompleted: document.getElementById("card-completed"),
-      cardCritical: document.getElementById("card-critical"),
-      cardProgress: document.getElementById("card-progress"),
-      taskInput: document.getElementById("task-input"),
-      cardCountBtns: document.getElementById("card-count-btns"),
-      cardsHintText: document.getElementById("cards-hint-text"),
-      generateBtn: document.getElementById("generate-btn"),
-      generateBtnLabel: document.getElementById("generate-btn-label"),
-      deleteAllBtn: document.getElementById("delete-all-btn"),
-      taskList: document.getElementById("task-list"),
-      angryBackdrop: document.getElementById("angry-popup-backdrop"),
-      angryMessage: document.getElementById("angry-popup-message"),
-      angryDismissBtn: document.getElementById("angry-dismiss-btn"),
-      settingsBackdrop: document.getElementById("settings-backdrop"),
-      settingsCloseX: document.getElementById("settings-close-x"),
-      angryMessageInput: document.getElementById("angry-message-input"),
-      settingsUnlockBtn: document.getElementById("settings-unlock-btn"),
-      settingsSaveBtn: document.getElementById("settings-save-btn"),
-      victoryOverlay: document.getElementById("victory-overlay"),
-      victoryCloseBtn: document.getElementById("victory-close-btn")
-    };
+      // Lightning bolt in center
+      ctx.fillStyle = '#ff5500';
+      ctx.beginPath();
+      ctx.moveTo(276, 118);
+      ctx.lineTo(166, 274);
+      ctx.lineTo(256, 274);
+      ctx.lineTo(236, 394);
+      ctx.lineTo(346, 238);
+      ctx.lineTo(256, 238);
+      ctx.closePath();
+      ctx.fill();
 
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) return { ...defaultState };
-        return { ...defaultState, ...JSON.parse(saved) };
-      } catch {
-        return { ...defaultState };
-      }
-    }
+      const iconDataUrl = iconCanvas.toDataURL('image/png');
+      document.getElementById('apple-touch-icon').href = iconDataUrl;
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn("Could not save state:", e);
-      }
-    }
+      // 2. Attach dynamic Web App Manifest
+      const manifestObj = {
+        name: "Ninjago Task Master",
+        short_name: "Ninjago Tasks",
+        start_url: window.location.href,
+        display: "standalone",
+        background_color: "#09090b",
+        theme_color: "#09090b",
+        icons: [
+          { src: iconDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+      document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
 
-    function applyFont(name, dataUrl) {
-      let styleTag = document.getElementById("custom-ninja-font-style");
-      if (dataUrl) {
-        if (!styleTag) {
-          styleTag = document.createElement("style");
-          styleTag.id = "custom-ninja-font-style";
-          document.head.appendChild(styleTag);
-        }
-        styleTag.textContent = `
-          @font-face {
-            font-family: 'CustomNinjaUploadedFont';
-            src: url('${dataUrl}');
-          }
-          :root {
-            --app-font-body: 'CustomNinjaUploadedFont', var(--default-body-stack);
-            --app-font-display: 'CustomNinjaUploadedFont', var(--default-display-stack);
-          }
+      // 3. Register inline Offline Service Worker (caches app shell for 0-signal launch)
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE_NAME = 'ninjago-task-master-v1';
+          self.addEventListener('install', (e) => {
+            e.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']))
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(
+              caches.match(e.request).then((cached) => cached || fetch(e.request))
+            );
+          });
         `;
-        els.resetFontBtn.classList.add("visible");
-      } else {
-        if (styleTag) styleTag.remove();
-        document.documentElement.style.removeProperty("--app-font-body");
-        document.documentElement.style.removeProperty("--app-font-display");
-        els.resetFontBtn.classList.remove("visible");
-      }
-      els.currentFontName.textContent = `Font: ${name || "System Ninja"}`;
-    }
-
-    function bumpStatCards() {
-      [els.cardTotal, els.cardCompleted, els.cardCritical, els.cardProgress].forEach((card) => {
-        card.classList.remove("bump");
-        void card.offsetWidth;
-        card.classList.add("bump");
-      });
-    }
-
-    function showAngryPopup() {
-      els.angryMessage.textContent = state.angryMessage || defaultState.angryMessage;
-      els.generateBtn.classList.remove("btn-shake");
-      void els.generateBtn.offsetWidth;
-      els.generateBtn.classList.add("btn-shake");
-      els.angryBackdrop.classList.add("show");
-    }
-
-    function hideAngryPopup() {
-      els.angryBackdrop.classList.remove("show");
-    }
-
-    function showVictoryIfAllDone() {
-      if (state.tasks.length > 0 && state.tasks.every((t) => t.completed)) {
-        els.victoryOverlay.classList.add("show");
-      }
-    }
-
-    function addMission(text, critical = false) {
-      const clean = text.trim();
-      if (!clean) return;
-      state.tasks.unshift({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-        text: clean,
-        completed: false,
-        critical: Boolean(critical),
-        justCompleted: false
-      });
-    }
-
-    function handleGenerate() {
-      if (state.locked) {
-        showAngryPopup();
-        return;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
       }
 
-      const customText = els.taskInput.value.trim();
-      if (customText) {
-        addMission(customText, false);
-        els.taskInput.value = "";
-        state.locked = true;
-        saveState();
-        render();
-        bumpStatCards();
-        return;
-      }
+      // 4. Show 1-tap Install button on supported mobile browsers
+      let deferredPrompt;
+      const installBanner = document.getElementById('install-banner');
+      const installNowBtn = document.getElementById('install-now-btn');
 
-      const shuffled = [...ROUTINE_POOL].sort(() => Math.random() - 0.5);
-      const count = Math.min(Math.max(Number(state.cardCount) || 3, 1), 4);
-      for (let i = 0; i < count; i++) {
-        addMission(shuffled[i % shuffled.length], false);
-      }
-
-      state.locked = true;
-      saveState();
-      render();
-      bumpStatCards();
-    }
-
-    function toggleComplete(id) {
-      const task = state.tasks.find((t) => t.id === id);
-      if (!task) return;
-      task.completed = !task.completed;
-      task.justCompleted = task.completed;
-      saveState();
-      render();
-      bumpStatCards();
-      if (task.completed) {
-        showVictoryIfAllDone();
-      }
-    }
-
-    function toggleCritical(id) {
-      const task = state.tasks.find((t) => t.id === id);
-      if (!task) return;
-      task.critical = !task.critical;
-      saveState();
-      render();
-      bumpStatCards();
-    }
-
-    function deleteTask(id) {
-      state.tasks = state.tasks.filter((t) => t.id !== id);
-      saveState();
-      render();
-      bumpStatCards();
-    }
-
-    function clearAllTasks() {
-      state.tasks = [];
-      state.locked = false;
-      saveState();
-      render();
-      bumpStatCards();
-    }
-
-    function render() {
-      const total = state.tasks.length;
-      const completed = state.tasks.filter((t) => t.completed).length;
-      const critical = state.tasks.filter((t) => t.critical).length;
-      const progress = total === 0 ? 0 : Math.round((completed / total) * 100);
-
-      els.statTotal.textContent = total;
-      els.statCompleted.textContent = completed;
-      els.statCritical.textContent = critical;
-      els.statProgress.textContent = `${progress}%`;
-
-      els.cardsHintText.textContent = `${state.cardCount} ${state.cardCount === 1 ? "card" : "cards"} will be generated`;
-      els.cardCountBtns.querySelectorAll(".num-btn").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.count) === Number(state.cardCount));
-      });
-
-      els.generateBtn.classList.toggle("is-locked", Boolean(state.locked));
-      els.generateBtnLabel.textContent = state.locked ? "Generator Locked" : "Generate Routine";
-
-      els.taskList.innerHTML = "";
-      if (state.tasks.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = "No active missions. Type a task above or generate a routine.";
-        els.taskList.appendChild(empty);
-        return;
-      }
-
-      state.tasks.forEach((task) => {
-        const item = document.createElement("div");
-        item.className = `task-item${task.completed ? " completed" : ""}${task.justCompleted ? " just-completed" : ""}`;
-        task.justCompleted = false;
-
-        const left = document.createElement("div");
-        left.className = "task-left";
-
-        const checkbox = document.createElement("button");
-        checkbox.type = "button";
-        checkbox.className = "checkbox";
-        checkbox.setAttribute("aria-label", "Toggle mission complete");
-        if (task.completed) {
-          checkbox.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
-        }
-        checkbox.addEventListener("click", () => toggleComplete(task.id));
-
-        const textSpan = document.createElement("span");
-        textSpan.className = "task-text";
-        textSpan.textContent = task.text;
-
-        left.append(checkbox, textSpan);
-
-        const actions = document.createElement("div");
-        actions.className = "task-actions";
-
-        const critBtn = document.createElement("button");
-        critBtn.type = "button";
-        critBtn.className = `action-icon-btn critical-btn${task.critical ? " is-critical" : ""}`;
-        critBtn.title = "Toggle Critical Mission";
-        critBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${task.critical ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`;
-        critBtn.addEventListener("click", () => toggleCritical(task.id));
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "action-icon-btn del-btn";
-        delBtn.title = "Delete Mission";
-        delBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
-        delBtn.addEventListener("click", () => deleteTask(task.id));
-
-        actions.append(critBtn, delBtn);
-        item.append(left, actions);
-        els.taskList.appendChild(item);
-      });
-    }
-
-    // Event Listeners
-    els.cardCountBtns.addEventListener("click", (e) => {
-      const btn = e.target.closest(".num-btn");
-      if (!btn) return;
-      state.cardCount = Number(btn.dataset.count) || 3;
-      saveState();
-      render();
-    });
-
-    els.generateBtn.addEventListener("click", handleGenerate);
-    els.taskInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
+      window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
-        handleGenerate();
-      }
-    });
+        deferredPrompt = e;
+        installBanner.classList.add('visible');
+      });
 
-    els.deleteAllBtn.addEventListener("click", clearAllTasks);
+      installNowBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBanner.classList.remove('visible');
+      });
+    })();
 
-    els.angryDismissBtn.addEventListener("click", hideAngryPopup);
-    els.angryBackdrop.addEventListener("click", (e) => {
-      if (e.target === els.angryBackdrop) hideAngryPopup();
-    });
+    // ==========================================
+    // 1. PERSISTENT OFFLINE CUSTOM FONT SYSTEM
+    // ==========================================
+    const FONT_STORAGE_KEY = 'ninjago_custom_font';
+    const uploadFontBtn = document.getElementById('upload-font-btn');
+    const fontFileInput = document.getElementById('font-file-input');
+    const resetFontBtn = document.getElementById('reset-font-btn');
+    const currentFontNameEl = document.getElementById('current-font-name');
 
-    els.openSettingsBtn.addEventListener("click", () => {
-      els.angryMessageInput.value = state.angryMessage || defaultState.angryMessage;
-      els.settingsBackdrop.classList.add("show");
-    });
+    function applyCustomFont(fontData) {
+      if (!fontData || !fontData.dataUrl) return;
 
-    els.settingsCloseX.addEventListener("click", () => {
-      els.settingsBackdrop.classList.remove("show");
-    });
+      const existingStyle = document.getElementById('custom-uploaded-font-style');
+      if (existingStyle) existingStyle.remove();
 
-    els.settingsBackdrop.addEventListener("click", (e) => {
-      if (e.target === els.settingsBackdrop) {
-        els.settingsBackdrop.classList.remove("show");
-      }
-    });
+      const style = document.createElement('style');
+      style.id = 'custom-uploaded-font-style';
+      style.textContent = `
+        @font-face {
+          font-family: 'UserCustomNinjaFont';
+          src: url('${fontData.dataUrl}');
+          font-display: swap;
+        }
+      `;
+      document.head.appendChild(style);
 
-    els.settingsSaveBtn.addEventListener("click", () => {
-      const updated = els.angryMessageInput.value.trim();
-      if (updated) {
-        state.angryMessage = updated;
-        saveState();
-      }
-      els.settingsBackdrop.classList.remove("show");
-    });
+      document.documentElement.style.setProperty('--app-font-body', "'UserCustomNinjaFont', var(--default-body-stack)");
+      document.documentElement.style.setProperty('--app-font-display', "'UserCustomNinjaFont', var(--default-display-stack)");
 
-    els.settingsUnlockBtn.addEventListener("click", () => {
-      state.locked = false;
-      saveState();
-      render();
-      els.settingsBackdrop.classList.remove("show");
-    });
+      currentFontNameEl.textContent = `Font: ${fontData.name}`;
+      resetFontBtn.style.display = 'inline-block';
+    }
 
-    els.uploadFontBtn.addEventListener("click", () => {
-      els.fontFileInput.click();
-    });
+    function resetCustomFont() {
+      localStorage.removeItem(FONT_STORAGE_KEY);
+      const existingStyle = document.getElementById('custom-uploaded-font-style');
+      if (existingStyle) existingStyle.remove();
 
-    els.fontFileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
+      document.documentElement.style.setProperty('--app-font-body', "var(--default-body-stack)");
+      document.documentElement.style.setProperty('--app-font-display', "var(--default-display-stack)");
+
+      currentFontNameEl.textContent = 'Font: System Ninja';
+      resetFontBtn.style.display = 'none';
+      fontFileInput.value = '';
+    }
+
+    uploadFontBtn.addEventListener('click', () => fontFileInput.click());
+
+    fontFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
       if (!file) return;
+
       const reader = new FileReader();
-      reader.onload = () => {
-        const cleanName = file.name.replace(/\.(ttf|otf|woff2?)$/i, "");
-        state.fontName = cleanName || file.name;
-        state.fontDataUrl = reader.result;
-        applyFont(state.fontName, state.fontDataUrl);
-        saveState();
+      reader.onload = function(event) {
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
+        const fontPayload = {
+          name: cleanName,
+          dataUrl: event.target.result
+        };
+
+        try {
+          localStorage.setItem(FONT_STORAGE_KEY, JSON.stringify(fontPayload));
+          applyCustomFont(fontPayload);
+        } catch (err) {
+          alert("Font file is too large for browser storage (limit ~4MB). Please choose a smaller .woff2 or .ttf file.");
+        }
       };
       reader.readAsDataURL(file);
     });
 
-    els.resetFontBtn.addEventListener("click", () => {
-      state.fontName = "System Ninja";
-      state.fontDataUrl = null;
-      els.fontFileInput.value = "";
-      applyFont(state.fontName, null);
-      saveState();
-    });
+    resetFontBtn.addEventListener('click', resetCustomFont);
 
-    els.victoryCloseBtn.addEventListener("click", () => {
-      els.victoryOverlay.classList.remove("show");
-    });
-
-    // PWA Install Prompt
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      els.installBanner.classList.add("visible");
-    });
-
-    els.installNowBtn.addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      els.installBanner.classList.remove("visible");
-    });
-
-    // Real Service Worker Registration (./sw.js)
-    function initOfflineServiceWorker() {
-      if (!("serviceWorker" in navigator)) {
-        els.offlineStatusText.textContent = "Local Save Only";
-        return;
+    try {
+      const savedFont = JSON.parse(localStorage.getItem(FONT_STORAGE_KEY));
+      if (savedFont) {
+        applyCustomFont(savedFont);
       }
-      if (location.protocol !== "https:" && location.hostname !== "localhost") {
-        els.offlineStatusText.textContent = "Needs HTTPS";
-        return;
-      }
+    } catch (e) {}
 
-      navigator.serviceWorker
-        .register("./sw.js", { scope: "./" })
-        .then((reg) => {
-          const markReady = () => {
-            els.offlinePill.classList.add("ready");
-            els.offlineStatusText.textContent = navigator.onLine ? "Offline Ready" : "Offline Mode";
-          };
+    // ==========================================
+    // 2. COMPACT SPHERICAL FIREWORK TRAILS
+    // ==========================================
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    const NINJAGO_COLORS = ['#ef4444', '#ff5500', '#ff8c00', '#eab308', '#fde047'];
+    let particles = [];
+    let fwAnimId = null;
 
-          if (reg.active) {
-            markReady();
-          } else {
-            const worker = reg.installing || reg.waiting;
-            if (worker) {
-              worker.addEventListener("statechange", () => {
-                if (worker.state === "activated") markReady();
-              });
-            } else {
-              markReady();
-            }
-          }
-        })
-        .catch((err) => {
-          console.warn("SW registration failed:", err);
-          els.offlineStatusText.textContent = navigator.onLine ? "Online" : "Offline";
+    function resizeFireworksCanvas() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFireworksCanvas);
+    resizeFireworksCanvas();
+
+    function spawnSphereTrailBurst(cx, cy) {
+      const streakCount = 32;
+      const baseColor = NINJAGO_COLORS[Math.floor(Math.random() * NINJAGO_COLORS.length)];
+
+      for (let i = 0; i < streakCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const speed = 2.1 + Math.random() * 2.2;
+
+        const vx = Math.sin(phi) * Math.cos(theta) * speed;
+        const vy = Math.sin(phi) * Math.sin(theta) * speed;
+
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: vx,
+          vy: vy,
+          history: [{ x: cx, y: cy }],
+          maxHistory: 6,
+          alpha: 1,
+          decay: 0.036 + Math.random() * 0.014,
+          width: 1.8 + Math.random() * 1.1,
+          color: Math.random() > 0.35
+            ? baseColor
+            : NINJAGO_COLORS[Math.floor(Math.random() * NINJAGO_COLORS.length)]
         });
+      }
     }
 
-    window.addEventListener("online", () => {
-      if (els.offlinePill.classList.contains("ready")) {
-        els.offlineStatusText.textContent = "Offline Ready";
+    function animateFireworks() {
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.92;
+        p.vy *= 0.92;
+        p.vy += 0.035;
+        p.alpha -= p.decay;
+
+        p.history.push({ x: p.x, y: p.y });
+        if (p.history.length > p.maxHistory) {
+          p.history.shift();
+        }
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        if (p.history.length > 1) {
+          for (let j = 1; j < p.history.length; j++) {
+            const prev = p.history[j - 1];
+            const curr = p.history[j];
+            const segmentRatio = j / p.history.length;
+
+            fwCtx.save();
+            fwCtx.globalAlpha = p.alpha * segmentRatio;
+            fwCtx.strokeStyle = p.color;
+            fwCtx.lineWidth = p.width * segmentRatio;
+            fwCtx.lineCap = 'round';
+            fwCtx.shadowBlur = 8;
+            fwCtx.shadowColor = p.color;
+
+            fwCtx.beginPath();
+            fwCtx.moveTo(prev.x, prev.y);
+            fwCtx.lineTo(curr.x, curr.y);
+            fwCtx.stroke();
+            fwCtx.restore();
+          }
+        }
+      }
+
+      if (particles.length > 0) {
+        fwAnimId = requestAnimationFrame(animateFireworks);
+      } else {
+        fwAnimId = null;
+      }
+    }
+
+    function triggerNinjagoFireworks() {
+      resizeFireworksCanvas();
+      particles = [];
+      if (fwAnimId) cancelAnimationFrame(fwAnimId);
+
+      const w = fwCanvas.width;
+      const h = fwCanvas.height;
+
+      const burstLocations = [
+        { x: w * 0.30, y: h * 0.33, delay: 220 },
+        { x: w * 0.70, y: h * 0.31, delay: 330 },
+        { x: w * 0.27, y: h * 0.57, delay: 440 },
+        { x: w * 0.73, y: h * 0.55, delay: 550 }
+      ];
+
+      burstLocations.forEach(b => {
+        setTimeout(() => {
+          spawnSphereTrailBurst(b.x, b.y);
+          if (!fwAnimId) animateFireworks();
+        }, b.delay);
+      });
+    }
+
+    // ==========================================
+    // 3. TASK MASTER CORE LOGIC & SLAM POPUP
+    // ==========================================
+    const ROUTINE_POOLS = {
+      morning: [
+        "Make the bed with ninja precision",
+        "Drink a full glass of water",
+        "10-minute morning stretch & meditation",
+        "Eat a balanced breakfast",
+        "Review today's top 3 priorities"
+      ],
+      school: [
+        "Pack backpack and check supplies",
+        "Review class notes for 15 minutes",
+        "Complete pending homework assignments",
+        "Organize study desk and binders",
+        "Prepare questions for tomorrow's lecture"
+      ],
+      sports: [
+        "Dynamic warm-up and agility drills",
+        "Hydrate before and after practice",
+        "Practice core footwork for 20 minutes",
+        "Cool down stretching session",
+        "Clean and pack sports gear"
+      ],
+      workout: [
+        "3 sets of 15 push-ups",
+        "2-minute plank hold",
+        "20 jumping jacks & 15 squats",
+        "15-minute cardio endurance run",
+        "Post-workout protein & hydration"
+      ],
+      night: [
+        "Set out clothes for tomorrow",
+        "No screens 30 minutes before sleep",
+        "Read 10 pages of a book",
+        "Brush teeth and wash face",
+        "Reflect on 1 win from today"
+      ],
+      study: [
+        "25-minute Pomodoro deep focus session",
+        "Summarize key concepts in own words",
+        "Complete 10 practice problems",
+        "Review flashcards for active recall",
+        "Clear all distractions from workspace"
+      ],
+      default: [
+        "Master Spinjitzu focus for 20 minutes",
+        "Clear clutter from your training area",
+        "Drink water and recharge energy",
+        "Complete one overdue mission",
+        "Plan next steps for your main goal",
+        "Do 15 push-ups to stay sharp"
+      ]
+    };
+
+    let tasks = [];
+    try {
+      tasks = JSON.parse(localStorage.getItem('ninjago_tasks')) || [
+        { id: Date.now(), text: "Initial Ninja Calibration", completed: true, critical: false }
+      ];
+    } catch (e) {
+      tasks = [{ id: Date.now(), text: "Initial Ninja Calibration", completed: true, critical: false }];
+    }
+    let selectedCardCount = 3;
+
+    const taskInput = document.getElementById('task-input');
+    const cardCountBtns = document.querySelectorAll('.num-btn');
+    const cardsHintText = document.getElementById('cards-hint-text');
+    const generateBtn = document.getElementById('generate-btn');
+    const generateBtnText = document.getElementById('generate-btn-text');
+    const taskListEl = document.getElementById('task-list');
+    const deleteAllBtn = document.getElementById('delete-all-btn');
+
+    const statTotal = document.getElementById('stat-total');
+    const statCompleted = document.getElementById('stat-completed');
+    const statCritical = document.getElementById('stat-critical');
+    const statProgress = document.getElementById('stat-progress');
+    const activeCountLabel = document.getElementById('active-count-label');
+    const cardCompleted = document.getElementById('card-completed');
+    const cardProgress = document.getElementById('card-progress');
+
+    const victoryOverlay = document.getElementById('victory-overlay');
+    const victoryCloseBtn = document.getElementById('victory-close-btn');
+    const slamShockwave = document.getElementById('slam-shockwave');
+
+    function showNinjaGoPopup() {
+      slamShockwave.classList.remove('active');
+      void victoryOverlay.offsetWidth;
+
+      victoryOverlay.classList.add('show');
+
+      setTimeout(() => {
+        slamShockwave.classList.add('active');
+      }, 210);
+
+      triggerNinjagoFireworks();
+    }
+
+    function hideNinjaGoPopup() {
+      victoryOverlay.classList.remove('show');
+      slamShockwave.classList.remove('active');
+      particles = [];
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+    }
+
+    victoryCloseBtn.addEventListener('click', hideNinjaGoPopup);
+    victoryOverlay.addEventListener('click', (e) => {
+      if (e.target === victoryOverlay) hideNinjaGoPopup();
+    });
+
+    function bumpStats() {
+      [cardCompleted, cardProgress].forEach(card => {
+        card.classList.remove('bump');
+        void card.offsetWidth;
+        card.classList.add('bump');
+      });
+    }
+
+    function saveAndRender() {
+      try {
+        localStorage.setItem('ninjago_tasks', JSON.stringify(tasks));
+      } catch (e) {}
+      render();
+    }
+
+    function addTask(text, isCritical = false) {
+      if (!text.trim()) return;
+      tasks.unshift({
+        id: Date.now() + Math.random(),
+        text: text.trim(),
+        completed: false,
+        critical: isCritical
+      });
+      saveAndRender();
+    }
+
+    function toggleComplete(id) {
+      const targetTask = tasks.find(t => t.id === id);
+      const wasIncomplete = targetTask && !targetTask.completed;
+
+      tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+      const allCompleted = tasks.length > 0 && tasks.every(t => t.completed);
+
+      if (wasIncomplete) {
+        bumpStats();
+
+        const rowEl = document.querySelector(`.task-item[data-id="${id}"]`);
+        if (rowEl) {
+          rowEl.classList.add('completed', 'just-completed');
+        }
+
+        setTimeout(() => {
+          saveAndRender();
+          if (allCompleted) {
+            showNinjaGoPopup();
+          }
+        }, 340);
+      } else {
+        saveAndRender();
+      }
+    }
+
+    function toggleCritical(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, critical: !t.critical } : t);
+      saveAndRender();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveAndRender();
+    }
+
+    function generateRoutineCards() {
+      const rawKeyword = taskInput.value.trim().toLowerCase();
+      let pool = ROUTINE_POOLS.default;
+
+      for (const key of Object.keys(ROUTINE_POOLS)) {
+        if (rawKeyword.includes(key) && key !== 'default') {
+          pool = ROUTINE_POOLS[key];
+          break;
+        }
+      }
+
+      const shuffled = [...pool].sort(() => 0.5 - Math.random());
+      const chosen = shuffled.slice(0, selectedCardCount);
+
+      chosen.forEach((taskText, idx) => {
+        tasks.unshift({
+          id: Date.now() + idx + Math.random(),
+          text: taskText,
+          completed: false,
+          critical: idx === 0
+        });
+      });
+
+      taskInput.value = '';
+      saveAndRender();
+    }
+
+    function render() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const active = total - completed;
+      const critical = tasks.filter(t => t.critical && !t.completed).length;
+      const progress = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+      statTotal.textContent = total;
+      statCompleted.textContent = completed;
+      statCritical.textContent = critical;
+      statProgress.textContent = `${progress}%`;
+      activeCountLabel.textContent = `ACTIVE (${active})`;
+
+      taskListEl.innerHTML = '';
+
+      if (tasks.length === 0) {
+        taskListEl.innerHTML = `<div class="empty-state">No missions assigned. Enter a task or generate routine cards above.</div>`;
+        return;
+      }
+
+      const sortedTasks = [...tasks].sort((a, b) => Number(a.completed) - Number(b.completed));
+
+      sortedTasks.forEach(task => {
+        const item = document.createElement('div');
+        item.className = `task-item ${task.completed ? 'completed' : ''}`;
+        item.dataset.id = task.id;
+
+        item.innerHTML = `
+          <div class="task-left">
+            <div class="checkbox" onclick="toggleComplete(${task.id})">
+              ${task.completed ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ''}
+            </div>
+            <span class="task-text">${escapeHTML(task.text)}</span>
+          </div>
+          <div class="task-actions">
+            <button class="action-icon-btn critical-btn ${task.critical ? 'is-critical' : ''}" title="Mark as Critical" onclick="toggleCritical(${task.id})">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="${task.critical ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </button>
+            <button class="action-icon-btn del-btn" title="Delete Mission" onclick="deleteTask(${task.id})">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        `;
+        taskListEl.appendChild(item);
+      });
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+      }[tag]));
+    }
+
+    taskInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && taskInput.value.trim() !== '') {
+        addTask(taskInput.value);
+        taskInput.value = '';
       }
     });
 
-    window.addEventListener("offline", () => {
-      els.offlineStatusText.textContent = "Offline Mode";
+    cardCountBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        cardCountBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedCardCount = parseInt(btn.dataset.count, 10);
+        const word = selectedCardCount === 1 ? 'card' : 'cards';
+        const capWord = selectedCardCount === 1 ? 'Card' : 'Cards';
+        cardsHintText.textContent = `${selectedCardCount} ${word} will be generated`;
+        generateBtnText.textContent = `Generate ${selectedCardCount} Random ${capWord}`;
+      });
     });
 
-    applyFont(state.fontName, state.fontDataUrl);
+    generateBtn.addEventListener('click', generateRoutineCards);
+
+    deleteAllBtn.addEventListener('click', () => {
+      tasks = [];
+      saveAndRender();
+    });
+
     render();
-    initOfflineServiceWorker();
   </script>
 </body>
 </html>
